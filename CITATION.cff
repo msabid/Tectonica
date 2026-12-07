@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use Tectonica in teaching or research, please cite it as below, and also cite the data sources you relied on (listed under references)."
+type: software
+title: "Tectonica: interactive tectonic plates globe, live earthquakes and Pangaea time machine"
+authors:
+  - family-names: Abid
+    given-names: Mushfiqus Salehin
+repository-code: "https://github.com/msabid/tectonica"
+url: "https://msabid.github.io/tectonica/"
+license: MIT
+abstract: >-
+  A free, non-commercial educational 3D globe of Earth's tectonic plates. It shows the 52 plates of the
+  PB2002 model with their motion, live USGS earthquakes, Smithsonian volcano and eruption data, seafloor
+  age, cross-sections of earthquakes beneath the surface, and the continents moving from 240 million
+  years ago to today (Müller et al., 2019). The code is MIT-licensed; the data in data/ stays under each
+  source's own licence (see DATA_LICENSES.md). The volcano data is for non-commercial use only.
+keywords: [plate tectonics, earthquakes, volcanoes, paleogeography, Pangaea, education, GPlates]
+references:
+  - type: article
+    authors: [{family-names: Bird, given-names: Peter}]
+    title: "An updated digital model of plate boundaries"
+    journal: "Geochemistry, Geophysics, Geosystems"
+    volume: 4
+    issue: 3
+    year: 2003
+    doi: 10.1029/2001GC000252
+  - type: article
+    authors: [{family-names: Müller, given-names: R. Dietmar}, {name: "et al."}]
+    title: "A global plate model including lithospheric deformation along major rifts and orogens since the Triassic"
+    journal: Tectonics
+    volume: 38
+    year: 2019
+    doi: 10.1029/2018TC005462
+  - type: article
+    authors: [{family-names: Tozer, given-names: Brook}, {name: "et al."}]
+    title: "Global bathymetry and topography at 15 arc sec: SRTM15+"
+    journal: "Earth and Space Science"
+    volume: 6
+    year: 2019
+    doi: 10.1029/2019EA000658
+  - type: database
+    authors: [{name: "Global Volcanism Program, Smithsonian Institution"}]
+    title: "Volcanoes of the World (v. 5.4.0)"
+    doi: 10.5479/si.GVP.VOTW5-2026.5.4
+  - type: database
+    authors: [{name: "U.S. Geological Survey"}]
+    title: "ANSS Comprehensive Earthquake Catalog (ComCat)"
+    url: "https://earthquake.usgs.gov/data/comcat/"
+  - type: database
+    authors: [{name: GeoNames}]
+    title: GeoNames geographical database
+    url: "https://www.geonames.org"
+  - type: database
+    authors: [{name: "Natural Earth"}]
+    title: "Natural Earth"
+    url: "https://www.naturalearthdata.com"

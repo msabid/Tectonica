@@ -11,6 +11,23 @@
 
 **Scope note:** all of `index.html`, every build script and every document was read, and every data file's structure was checked. The app was run in headless Chromium. No production code was changed during the audit. Market facts come from web searches on 2026-12-07 and are cited. All prices and demand figures are labelled as estimates.
 
+## Progress since the audit (2026-12-07)
+
+| Finding | Status |
+|---|---|
+| F01, F09 CDN boot failure | **Done**: libraries vendored with SHA-256 checks; error message instead of endless loading; `<noscript>` |
+| F06 units bug ("M" names) | **Done**, with a regression test |
+| F07 invalid deep links | **Done**, with a regression test |
+| F08 dead quick-start code | **Deleted** (owner's decision) |
+| F16, F17, F37 stale data | **Done**: quakes re-checked every 5 min in the browser; new M5+ quakes counted; dated eruptions with a 21-day staleness rule; 3-hourly refresh pull request |
+| F14, F20 scheduled jobs + validation | **Done**: `tools/fetch_live.py`, `tools/validate.py`, `.github/workflows/` |
+| F18, F22 rebuildable data | **Done**, with a measured reproduction record in `docs/data-pipeline.md` |
+| F19 unused image | **Deleted** |
+| F39 citable | `CITATION.cff` and `.zenodo.json` added; DOI waits on the repository being public (see `docs/decisions.md` D4) |
+| F42 analytics | **Decided**: keep the no-analytics promise; use Search Console (D2) |
+| F49 tests | **Started**: 11 browser tests + 4 validator tests, run in CI |
+| F52 domain | **Options listed** (D3); recommendation is free `tectonica.pages.dev` |
+
 ---
 
 ## Executive decision report
