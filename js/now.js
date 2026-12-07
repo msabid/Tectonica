@@ -17,9 +17,9 @@
   }
 
   function quakes() {
-    const body = $('qBody'); if (!body) return;
+    const body = $('qBody'), dsum = $('dSum'); if (!body && !dsum) return;
     get(QFEED).then(j => {
-      const now = Date.now(), qs = (j.features || []).map(f => ({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], depth: f.geometry.coordinates[2], mag: f.properties.mag, time: f.properties.time, place: f.properties.place, url: f.properties.url }))
+      const now = Date.now(), qs = (j.features || []).map(f => ({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], depth: f.geometry.coordinates[2], mag: f.properties.mag, time: f.properties.time, place: f.properties.place, url: f.properties.url, tsu: f.properties.tsunami === 1 }))
         .filter(q => Number.isFinite(q.mag) && Number.isFinite(q.time)).sort((a, b) => b.time - a.time);
       const day = qs.filter(q => now - q.time < 864e5), week = qs.filter(q => now - q.time < 7 * 864e5);
       const big = week.reduce((m, q) => !m || q.mag > m.mag ? q : m, null);
@@ -27,9 +27,24 @@
       if ($('sWeek')) $('sWeek').textContent = week.length;
       if ($('sMonth')) $('sMonth').textContent = qs.length;
       if ($('sBig') && big) { $('sBig').textContent = 'M' + big.mag.toFixed(1); $('sBigWhere').textContent = big.place || ''; }
-      body.innerHTML = qs.slice(0, 25).map(q => `<tr><td><span class="${magClass(q.mag)}">M${q.mag.toFixed(1)}</span></td><td>${esc(q.place || '')}</td><td class="n">${esc(when(q.time))}</td><td class="n">${Math.round(q.depth)} km</td><td><a href="${esc(new URL(`./?lat=${q.lat.toFixed(3)}&lon=${q.lon.toFixed(3)}&z=5&l=quakes,cities,night`, base))}">Globe</a>${/^https:\/\/earthquake\.usgs\.gov\//.test(q.url || '') ? ` · <a href="${esc(q.url)}" rel="noopener">USGS</a>` : ''}</td></tr>`).join('');
+      if (dsum) digest(qs, now);
+      if (body) body.innerHTML = qs.slice(0, 25).map(q => `<tr><td><span class="${magClass(q.mag)}">M${q.mag.toFixed(1)}</span></td><td>${esc(q.place || '')}</td><td class="n">${esc(when(q.time))}</td><td class="n">${Math.round(q.depth)} km</td><td><a href="${esc(new URL(`./?lat=${q.lat.toFixed(3)}&lon=${q.lon.toFixed(3)}&z=5&l=quakes,cities,night`, base))}">Globe</a>${/^https:\/\/earthquake\.usgs\.gov\//.test(q.url || '') ? ` · <a href="${esc(q.url)}" rel="noopener">USGS</a>` : ''}</td></tr>`).join('');
       $('qStamp').innerHTML = `<b>Live from USGS</b>, updated ${esc(when(j.metadata && j.metadata.generated || now))}. Times are in your time zone.`;
     }).catch(() => { const s = $('qStamp'); if (s && !s.dataset.failed) { s.dataset.failed = 1; s.textContent += " Couldn't reach USGS just now; showing the saved copy."; } });
+  }
+
+  /* "Earth in the last 24 hours" (today/): the same wording as tools/build_pages.js, from the live feed */
+  function digest(qs, now) {
+    const day = qs.filter(q => now - q.time < 864e5), avg = qs.length / 30, n = day.length;
+    const cmp = n > avg * 1.3 ? 'more than' : n < avg * 0.7 ? 'fewer than' : 'close to';
+    const top = day.slice().sort((a, b) => b.mag - a.mag || b.time - a.time).slice(0, 5), big = top[0], n6 = day.filter(q => q.mag >= 6).length;
+    const globe = q => esc(new URL(`./?lat=${q.lat.toFixed(3)}&lon=${q.lon.toFixed(3)}&z=5&l=quakes,cities,night`, base));
+    $('dSum').innerHTML = n
+      ? `In the past 24 hours, ${n} earthquake${n === 1 ? '' : 's'} of magnitude 4.5 or more ${n === 1 ? 'was' : 'were'} recorded worldwide, ${cmp} the average of ${avg.toFixed(1)} a day over the past 30 days. The strongest was magnitude ${big.mag.toFixed(1)}, ${esc(big.place || '')}, ${Math.round(big.depth)} km deep.${n6 ? ` ${n6 === 1 ? 'One was' : n6 + ' were'} magnitude 6 or stronger, strong enough to cause damage near the epicentre.` : ' None reached magnitude 6.'}`
+      : `No earthquakes of magnitude 4.5 or more were recorded worldwide in the past 24 hours. The average over the past 30 days is ${avg.toFixed(1)} a day.`;
+    if ($('dTop')) $('dTop').innerHTML = top.map(q => `<li><span class="${magClass(q.mag)}">M${q.mag.toFixed(1)}</span> <b>${esc(q.place || '')}</b>, ${esc(when(q.time))}, ${Math.round(q.depth)} km deep · <a href="${globe(q)}">Globe</a>${/^https:\/\/earthquake\.usgs\.gov\//.test(q.url || '') ? ` · <a href="${esc(q.url)}" rel="noopener">USGS</a>` : ''}</li>`).join('');
+    const ts = day.filter(q => q.tsu).length;
+    if ($('dTsu')) $('dTsu').innerHTML = (ts ? `USGS marked ${ts} of these as in an ocean region where a tsunami centre checks for tsunamis. That flag does not mean a tsunami happened. ` : '') + 'For tsunami alerts, check <a href="https://www.tsunami.gov/" rel="noopener">tsunami.gov</a> or your national warning centre.';
   }
 
   function alerts() {

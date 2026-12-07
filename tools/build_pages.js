@@ -120,7 +120,7 @@ const m5Range = `from ${m5.from.slice(0, 4)} to ${MON[WHERE.getUTCMonth()]} ${WH
 /* same ?v= fingerprints as tools/stamp.py, so browsers never mix old and new files */
 const fp = f => f + '?v=' + crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
 const CSS_V = fp('css/pages.css'), FONTS = fp('vendor/fonts/fonts.css'), NOW_JS = fp('js/now.js');
-const NAV = [['plates/', 'Plates'], ['earthquakes-today/', 'Earthquakes today'], ['volcanoes-erupting-now/', 'Volcanoes now'], ['learn/', 'Learn']];
+const NAV = [['today/', 'Today'], ['plates/', 'Plates'], ['earthquakes-today/', 'Earthquakes today'], ['volcanoes-erupting-now/', 'Volcanoes now'], ['learn/', 'Learn']];
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://earthquake.usgs.gov https://volcanoes.usgs.gov; object-src 'none'; base-uri 'self'; form-action 'none'";
 function page({ url, title, desc, h1, lead, body, crumbs, ld, live, section }) {
   const depth = url.split('/').filter(Boolean).length, base = depth ? '../'.repeat(depth) : './';
@@ -245,7 +245,7 @@ ${p.cities.length ? `<h2>Cities on the ${esc(p.title)}</h2><p>The largest cities
 <div class="stat"><b id="sMonth">${monthQ.length}</b><span>in the past 30 days</span></div>
 <div class="stat"><b id="sBig">${big ? 'M' + big.mag.toFixed(1) : 'n/a'}</b><span>strongest this week<br><span id="sBigWhere">${big ? esc(big.place || '') : ''}</span></span></div>
 </div>
-<p><a class="cta" href="./?l=quakes,cities,night">See them on the live globe</a><a class="cta alt" href="volcanoes-erupting-now/">Volcanoes erupting now</a></p>
+<p><a class="cta" href="./?l=quakes,cities,night">See them on the live globe</a><a class="cta alt" href="today/">Summary of the last 24 hours</a><a class="cta alt" href="volcanoes-erupting-now/">Volcanoes erupting now</a></p>
 <h2>Newest earthquakes</h2>
 <div class="tw"><table><thead><tr><th>Magnitude</th><th>Where</th><th class="n">When</th><th class="n">Depth</th><th>Map</th></tr></thead><tbody id="qBody">${monthQ.slice(0, 25).map(row).join('')}</tbody></table></div>
 <div class="warn"><b>Not a warning service.</b> For alerts and tsunami warnings, follow your national service: <a href="https://earthquake.usgs.gov/earthquakes/map/" rel="noopener">USGS</a>, <a href="https://www.emsc-csem.org/" rel="noopener">EMSC</a>, <a href="https://www.tsunami.gov/" rel="noopener">tsunami.gov</a>, <a href="https://www.jma.go.jp/jma/indexe.html" rel="noopener">Japan Meteorological Agency</a>. On a coast, strong shaking is itself the warning: move to high ground.</div>
@@ -260,6 +260,43 @@ ${p.cities.length ? `<h2>Cities on the ${esc(p.title)}</h2><p>The largest cities
 </ul>
 <p class="note">Source: USGS real-time feed (public domain). This page updates itself every 5 minutes while open.</p>`;
   out.set(url + 'index.html', page({ url, section: url, live: true, title: 'Earthquakes today: latest earthquakes around the world, live | Tectonica', desc, h1: 'Earthquakes today', lead: 'The latest magnitude 4.5+ earthquakes worldwide, live from the US Geological Survey, with the plate each one happened on.', body, crumbs: [[url, 'Earthquakes today']], ld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Earthquakes today', description: desc, url: SITE + url, dateModified: new Date(MONTH_T).toISOString(), isPartOf: { '@type': 'WebSite', name: 'Tectonica', url: SITE } }] }));
+  sm.push([url, iso(MONTH_T)]);
+}
+
+/* ---------- the last 24 hours on Earth ---------- */
+/* The written summary below is mirrored in js/now.js (digest), which rewrites it from the live USGS feed while the
+   page is open. Keep the wording of the two in step. */
+{
+  const url = 'today/';
+  const day = monthQ.filter(q => MONTH_T - q.time < 864e5);
+  const avg = monthQ.length / 30;
+  const cmp = day.length > avg * 1.3 ? 'more than' : day.length < avg * 0.7 ? 'fewer than' : 'close to';
+  const top = day.slice().sort((a, b) => b.mag - a.mag || b.time - a.time).slice(0, 5), big = top[0];
+  const big6 = day.filter(q => q.mag >= 6);
+  const sum = day.length
+    ? `In the 24 hours to ${tUTC(MONTH_T)}, ${day.length} earthquake${day.length === 1 ? '' : 's'} of magnitude 4.5 or more ${day.length === 1 ? 'was' : 'were'} recorded worldwide, ${cmp} the average of ${avg.toFixed(1)} a day over the past 30 days. The strongest was magnitude ${big.mag.toFixed(1)}, ${esc(big.place || ll(big.lon, big.lat))}${big.plate ? `, on the <a href="plates/${big.plate.slug}/">${esc(big.plate.title)}</a>` : ''}, ${Math.round(big.depth)} km deep.${big6.length ? ` ${big6.length === 1 ? 'One was' : big6.length + ' were'} magnitude 6 or stronger, strong enough to cause damage near the epicentre.` : ' None reached magnitude 6.'}`
+    : `No earthquakes of magnitude 4.5 or more were recorded worldwide in the 24 hours to ${tUTC(MONTH_T)}. The average over the past 30 days is ${avg.toFixed(1)} a day.`;
+  const li = q => `<li><span class="${magClass(q.mag)}">M${q.mag.toFixed(1)}</span> <b>${esc(q.place || ll(q.lon, q.lat))}</b>, ${tUTC(q.time)}, ${Math.round(q.depth)} km deep${q.plate ? ` (<a href="plates/${q.plate.slug}/">${esc(q.plate.title)}</a>)` : ''} · <a href="${globe({ lat: q.lat.toFixed(3), lon: q.lon.toFixed(3), z: 5, l: 'quakes,cities,night' })}">Globe</a></li>`;
+  const asofT = Date.parse(erupt.asof + 'T00:00:00Z');
+  const newE = erupt.e.filter(e => /^\d{8}/.test(e[3] || '') && asofT - Date.parse(`${e[3].slice(0, 4)}-${e[3].slice(4, 6)}-${e[3].slice(6, 8)}T00:00:00Z`) <= 90 * 864e5).sort((a, b) => b[3].localeCompare(a[3]));
+  const asof = ymd(erupt.asof.replace(/-/g, ''));
+  const desc = 'What happened on Earth in the last 24 hours: the strongest earthquakes, how busy the day was, volcanoes erupting and US volcano alerts, from the USGS and the Smithsonian. Updates itself.';
+  const body = `<p class="live" id="qStamp">Saved copy from ${tUTC(MONTH_T)}. Updating from USGS…</p>
+<h2>Earthquakes</h2>
+<p id="dSum">${sum}</p>
+<ul class="plain" id="dTop">${top.map(li).join('')}</ul>
+<p id="dTsu" class="note">Tsunami: if a strong undersea earthquake happens, check <a href="https://www.tsunami.gov/" rel="noopener">tsunami.gov</a> or your national warning centre.</p>
+<p><a class="cta" href="earthquakes-today/">All earthquakes this week</a><a class="cta alt" href="./?l=quakes,cities,night">See them on the globe</a></p>
+<h2>Volcanoes</h2>
+<p>${erupt.e.length} volcanoes are on the Smithsonian list of continuing eruptions (updated ${asof}). ${newE.length ? `Started in the 90 days before that: ${newE.map(e => `<b>${esc(e[0])}</b> (${ymd(e[3])})`).join(', ')}.` : 'None of them started in the 90 days before that.'} <a href="volcanoes-erupting-now/">The full list</a>.</p>
+<h3>US volcanoes on raised alert</h3>
+<p class="live" id="aStamp">Checking the USGS volcano observatories…</p>
+<ul class="plain" id="usAlerts"><li>Live alert levels load here from the USGS.</li></ul>
+<div class="warn"><b>Not a warning service.</b> This page summarises official data for learning. For alerts and tsunami warnings, follow your national service: <a href="https://earthquake.usgs.gov/earthquakes/map/" rel="noopener">USGS</a>, <a href="https://www.emsc-csem.org/" rel="noopener">EMSC</a>, <a href="https://www.tsunami.gov/" rel="noopener">tsunami.gov</a>.</div>
+<h2>Is this a busy day?</h2>
+<p>Earthquakes of magnitude 4.5 and above happen somewhere on Earth roughly every hour or two. Magnitude 6 and above, strong enough to damage buildings near the epicentre, happen on average about once a week; magnitude 7 and above, about once a month. Most strike along <a href="learn/tectonic-plates/">plate edges</a>, especially around the <a href="learn/ring-of-fire/">Ring of Fire</a>.</p>
+<p class="note">Sources: USGS real-time earthquake feed and Volcano Hazards Program (public domain); Smithsonian Global Volcanism Program. This page rewrites itself from the live feeds every 5 minutes while open; times then show in your time zone.</p>`;
+  out.set(url + 'index.html', page({ url, section: url, live: true, title: 'Earth today: earthquakes, eruptions and volcano alerts in the last 24 hours | Tectonica', desc, h1: 'Earth in the last 24 hours', lead: 'A quick summary of what our restless planet did today: the strongest earthquakes, eruptions and volcano alerts, from official sources.', body, crumbs: [[url, 'Today']], ld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Earth in the last 24 hours', description: desc, url: SITE + url, dateModified: new Date(MONTH_T).toISOString(), isPartOf: { '@type': 'WebSite', name: 'Tectonica', url: SITE } }] }));
   sm.push([url, iso(MONTH_T)]);
 }
 
@@ -408,7 +445,7 @@ ${smAll.map(([u, d]) => `  <url><loc>${SITE}${u}</loc><lastmod>${d}</lastmod></u
 
 /* ---------- write or check ---------- */
 const check = process.argv.includes('--check');
-const DIRS = ['plates', 'learn', 'earthquakes-today', 'volcanoes-erupting-now'];
+const DIRS = ['plates', 'learn', 'today', 'earthquakes-today', 'volcanoes-erupting-now'];
 const existing = new Set();
 for (const d of DIRS) { const walk = p => { if (!fs.existsSync(p)) return; for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) walk(q); else existing.add(path.relative(ROOT, q).split(path.sep).join('/')); } }; walk(path.join(ROOT, d)); }
 const stale = [];

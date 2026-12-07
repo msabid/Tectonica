@@ -254,7 +254,7 @@ async function oceanName(p){const m=await need('marine','data/marine.json',j=>{j
 async function inspect(p,city,title){
   const pl=plateAt(p);S.sel={kind:'place',p,plate:pl,name:city?city[0]:title||null,city:city||null,title:title||null};$('iClose').hidden=false;$('iActs').hidden=false;draw();pastCity();
   $('iOff').innerHTML=officialLinks(p,null,'This page shows long-term patterns, not current danger.');$('iTitle').textContent=city?`${city[0]}, ${city[7]?city[7]+', ':''}${city[1]}`:title||'Loading place…';$('iSub').textContent=coordStr(p);slots(7);
-  weatherAt(p).then(w=>{if(S.sel&&S.sel.p===p)fill(6,w[0],w[1]);}).catch(()=>hide(6));
+  weatherAt(p).then(w=>{if(S.sel&&S.sel.p===p)fill(6,w[0],localTime(w[2])+w[1]);}).catch(()=>hide(6));
   const ve=velAt(p,pl),sp=ve?Math.hypot(ve[0],ve[1]):null,dir=ve?compass(Math.atan2(ve[0],ve[1])*DEG):'';
   if(pl)fill(0,pl.name+' plate',`${mi()?(pl.a*0.386102/1e6).toFixed(1)+' million sq mi':(pl.a/1e6).toFixed(1)+' million km²'} · ${(pl.a/510e6*100).toFixed(1)}% of Earth`);else hide(0);
   const nb=nearestBound(p);
@@ -274,13 +274,15 @@ async function inspect(p,city,title){
    CC BY 4.0, readable from the browser, no key). Asked only when a place is tapped; the answer is kept for 10 minutes. */
 const WX='https://api.open-meteo.com/v1/forecast',wxCache=new Map();
 const WMO=c=>c===0?'clear sky':c<=1?'mainly clear':c===2?'partly cloudy':c===3?'overcast':c<=48?'fog':c<=55?'drizzle':c<=57?'freezing drizzle':c<=65?'rain':c<=67?'freezing rain':c<=77?'snow':c<=82?'rain showers':c<=86?'snow showers':c===95?'thunderstorm':'thunderstorm with hail';
+// The place's clock, worked out when the card opens (not when the weather was cached).
+function localTime(tz){if(!tz||tz==='GMT'||tz==='UTC')return'';try{return`Local time ${new Date().toLocaleString(undefined,{timeZone:tz,weekday:'short',hour:'numeric',minute:'2-digit'})}. `;}catch(e){return'';}}
 function weatherAt(p){const f=mi(),key=p[1].toFixed(1)+','+p[0].toFixed(1)+f,hit=wxCache.get(key);if(hit&&Date.now()-hit.t<6e5)return hit.v;
   const u=`${WX}?latitude=${p[1].toFixed(3)}&longitude=${p[0].toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4${f?'&temperature_unit=fahrenheit&wind_speed_unit=mph':''}`;
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
   const v=fetch(u,{signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{const c=j.current,d=j.daily,T=x=>Math.round(x)+(f?' °F':' °C');
     if(!c||typeof c.temperature_2m!=='number'||!d||!Array.isArray(d.time))throw 0;
     const days=d.time.slice(1,4).map((t,i)=>`${new Date(t+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} ${Math.round(d.temperature_2m_min[i+1])}–${T(d.temperature_2m_max[i+1])} ${WMO(d.weather_code[i+1])}`);
-    return[`${T(c.temperature_2m)} now, ${WMO(c.weather_code)}`,`Wind ${Math.round(c.wind_speed_10m)} ${f?'mph':'km/h'}. Next days: ${days.join(' · ')}. Weather: Open-Meteo.com`];}).finally(()=>clearTimeout(to));
+    return[`${T(c.temperature_2m)} now, ${WMO(c.weather_code)}`,`Wind ${Math.round(c.wind_speed_10m)} ${f?'mph':'km/h'}. Next days: ${days.join(' · ')}. Weather: Open-Meteo.com`,j.timezone];}).finally(()=>clearTimeout(to));
   wxCache.set(key,{t:Date.now(),v});v.catch(()=>wxCache.delete(key));return v;}
 function countryAt(p){if(D.c50){const f=D.c50.features.find(f=>d3.geoContains(f,p));if(f&&f.properties.name)return SHORT[f.properties.name]||f.properties.name;}const nc=nearestCity(p,400);return nc?nc.c[1]:null;}
 function officialLinks(p,extra,lead){const c=countryAt(p),L=(extra||[]).concat(TecLib.agenciesFor(c));

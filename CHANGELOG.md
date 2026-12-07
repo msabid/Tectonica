@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-07)
+
+### New
+- **Earth in the last 24 hours** (`today/`): a short written summary of the day's strongest earthquakes, whether the day was busier or quieter than usual, newly started eruptions and US volcano alerts. A saved copy is rebuilt with every data refresh and rewritten from the live feeds while open
+- **Local time** on a tapped place, next to its weather
+- Releases are now published automatically when the version changes
+
 ## 1.1.0 (2026-12-07)
 
 ### New

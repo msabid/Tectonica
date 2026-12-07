@@ -14,7 +14,7 @@ class ValidateTest(unittest.TestCase):
     def setUp(self):
         # Work on a copy so the real files are never touched.
         self.tmp = tempfile.mkdtemp()
-        for d in ('data', 'vendor', 'tools', 'js', 'css', 'plates', 'learn', 'earthquakes-today', 'volcanoes-erupting-now'):
+        for d in ('data', 'vendor', 'tools', 'js', 'css', 'plates', 'learn', 'today', 'earthquakes-today', 'volcanoes-erupting-now'):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(self.tmp, d))
         for f in ('index.html', 'methodology.html', 'sitemap.xml'):
             shutil.copy(os.path.join(ROOT, f), self.tmp)

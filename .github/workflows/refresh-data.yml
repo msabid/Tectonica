@@ -42,12 +42,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- data/ plates/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml; then echo "No data changes."; exit 0; fi
+          if git diff --quiet -- data/ plates/ today/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml; then echo "No data changes."; exit 0; fi
           summary=$(python3 tools/validate.py --against none | head -1)
           git config user.name "tectonica-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B data-refresh
-          git add data/ plates/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml
+          git add data/ plates/ today/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml
           git commit -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ)" -m "$summary"
           git push --force origin data-refresh
           body=$(printf 'Automatic refresh from USGS and the Smithsonian Global Volcanism Program.\n\n%s\n\nValidated by `tools/validate.py --fresh`. Merge to publish. This pull request is updated in place every 3 hours until merged.' "$summary")

@@ -7,7 +7,7 @@ const fs = require('fs');
 const LIVE = /earthquake\.usgs\.gov\/earthquakes\/feed/;
 const HANS = /volcanoes\.usgs\.gov\/hans-public\/api/;
 const METEO = /api\.open-meteo\.com\/v1\/forecast/;
-const WX = { current: { temperature_2m: 14.2, weather_code: 61, wind_speed_10m: 12 }, daily: { time: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'], weather_code: [1, 2, 3, 71], temperature_2m_max: [5, 6, 7, 8], temperature_2m_min: [0, 1, 2, 3] } };
+const WX = { timezone: 'America/Lima', current: { temperature_2m: 14.2, weather_code: 61, wind_speed_10m: 12 }, daily: { time: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'], weather_code: [1, 2, 3, 71], temperature_2m_max: [5, 6, 7, 8], temperature_2m_min: [0, 1, 2, 3] } };
 const QUAKE = [142.37, 38.3, 24, 6.1, Date.now() - 3600e3, 'test quake off Honshu, Japan', 'https://earthquake.usgs.gov/earthquakes/eventpage/test0001'];
 const feed = qs => ({ type: 'FeatureCollection', metadata: { generated: Date.now() },
   features: qs.map(([lon, lat, depth, mag, time, place, url, tsunami]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, depth] }, properties: { mag, time, place, url, tsunami: tsunami || 0 } })) });
@@ -335,6 +335,7 @@ test('a tapped place shows its weather and forecast, with the source named', asy
   await search(page, 'Lima');
   await expect(page.locator('#f6')).toContainText('14 °C now, rain');
   await expect(page.locator('#f6')).toContainText('Open-Meteo');
+  await expect(page.locator('#f6')).toContainText(/Local time \w{3},? \d{1,2}:\d{2}/);
   await page.click('#layBtn'); await page.click('#uMi');
   await expect.poll(async () => (await page.locator('#f6').innerText())).toContain('°F');
   await noCSP(page);

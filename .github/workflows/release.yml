@@ -1,0 +1,58 @@
+# Publishes a GitHub release (and its v-tag) for each new version, so nobody has to do it by hand.
+#
+# Automatic: when a push to main changes the "version" in package.json, this creates release v<version> on that
+# commit, with that version's notes from CHANGELOG.md. A version that already has a release is left alone.
+# By hand (Actions > Release > Run workflow): give a version and, optionally, the commit to tag, e.g. 1.0.0 / a1834ba.
+#
+# Only runs after CI-tested code reaches main; it never changes any file.
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, as in CHANGELOG.md (e.g. 1.0.0). Empty = the version in package.json'
+        required: false
+      commit:
+        description: 'Commit to tag. Empty = the latest commit on main'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Work out the version, commit and notes
+        id: v
+        env:
+          IN_VERSION: ${{ inputs.version }}
+          IN_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          VERSION="${IN_VERSION:-$(node -p "require('./package.json').version")}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Not a version: $VERSION"; exit 1; fi
+          COMMIT="$(git rev-parse --verify "${IN_COMMIT:-$GITHUB_SHA}^{commit}")"
+          # notes: the lines under "## <version>" up to the next "## " heading
+          awk -v v="$VERSION" '/^## /{p = (index($0, "## " v " ") == 1 || $0 == "## " v)} p && !/^## /' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then echo "::error::CHANGELOG.md has no notes under '## $VERSION'"; exit 1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+      - name: Create the release (skipped if it already exists)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          COMMIT: ${{ steps.v.outputs.commit }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Release v$VERSION already exists; nothing to do."; exit 0; fi
+          gh release create "v$VERSION" --target "$COMMIT" --title "Tectonica $VERSION" --notes-file notes.md
+          echo "Created release v$VERSION on $COMMIT"

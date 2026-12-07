@@ -1,7 +1,7 @@
 {
   "title": "Tectonica: interactive tectonic plates globe, live earthquakes and Pangaea time machine",
   "upload_type": "software",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "creators": [{"name": "Abid, Mushfiqus Salehin"}],
   "description": "<p>A free, non-commercial educational 3D globe of Earth's tectonic plates: plate motion, live USGS earthquakes, Smithsonian volcanoes and eruptions, seafloor age, earthquake cross-sections, and the continents moving from 240 million years ago to today.</p><p><b>Licences:</b> the code (index.html, tools/, tests/) is MIT. The files in data/ are third-party data under their own licences, listed in DATA_LICENSES.md; they are <b>not</b> covered by the MIT licence. The Smithsonian volcano data is for non-commercial use only.</p><p>Each archived release includes the scripts that rebuild the data from its sources (tools/fetch_live.py, tools/build_reference.py) and a record of how closely they reproduce it (docs/data-pipeline.md).</p>",
   "license": "MIT",
