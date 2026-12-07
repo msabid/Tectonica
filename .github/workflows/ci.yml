@@ -22,7 +22,7 @@ jobs:
         run: python3 tools/validate.py --against HEAD^1
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Install test tools
         run: npm ci && npx playwright install --with-deps chromium
       - name: Unit and browser tests

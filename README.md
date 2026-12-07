@@ -10,26 +10,33 @@ Tectonica is a free, non-commercial educational website: a 3D globe you can spin
 - **What's under me?**: tap anywhere for its plate, speed, nearest plate edge, nearby quakes and volcanoes.
 - **Cross-sections**: cut the Earth open along a line and see sinking plates traced by earthquakes.
 - **Time machine**: watch the continents move from Pangaea (240 million years ago) to today, and follow your city.
-- **Accessible mode**, km or miles, works on any phone.
+- **Share and export**: links that reopen a place, a moment in the time machine or a cross-section; download cross-sections as SVG or CSV and earthquakes as CSV, with sources recorded in the file.
+- **Honest numbers**: plate speeds carry a confidence label, every card links to the official agency for that country, and the [methodology page](methodology.html) explains how each number is made.
+- **Accessible mode**, a text description of the globe for screen readers, km or miles, works on any phone.
+- **Private**: no cookies, analytics or ads; everything except the live USGS feed is served by the site itself.
 
 ## How current is the data?
 - **Earthquakes** come live from the USGS, re-checked every 5 minutes while the page is open.
 - **Eruptions, volcanoes and the big-earthquake record** are refreshed every 3 hours by a scheduled job that opens a "Data refresh" pull request for review. The site shows each list's date and stops calling eruptions current if its list is more than 21 days old.
 - **Plates, maps and the time machine** come from published scientific models and can be rebuilt from source.
 
-Details: [`docs/data-pipeline.md`](docs/data-pipeline.md).
+Details: [`docs/data-pipeline.md`](docs/data-pipeline.md). All data files are listed, with licences and hashes, in [`data/catalog.json`](data/catalog.json); see [`docs/open-data.md`](docs/open-data.md).
 
 ## Run locally
 Any static web server works, for example `python3 -m http.server`, then open `http://localhost:8000`. The site has no build step.
 
 ## Develop and test
 ```sh
-npm install                       # test tools only (Playwright, mapshaper)
+npm install                       # test tools only (Playwright, axe-core, mapshaper)
 npx playwright install chromium   # once
-npm test                          # browser tests + data validator tests
+npm test                          # browser tests, unit tests, data validator tests
+npm run bench                     # load time, outside requests and CPU, in headless Chromium
 python3 tools/validate.py         # check every data file
 python3 tools/fetch_live.py       # refresh earthquakes and eruptions
+python3 tools/catalog.py          # update data/catalog.json after changing data
 ```
+
+Code layout: `index.html` (page and styles), `js/lib.js` (pure helpers, unit-tested), `js/app.js` (globe and interface), `js/boot.js` (start-up error message), `vendor/` (D3, TopoJSON and fonts, pinned by SHA-256). Project status: [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Cite
 See [`CITATION.cff`](CITATION.cff), or GitHub's "Cite this repository" button. Releases are archived with a DOI once Zenodo is connected (see [`docs/decisions.md`](docs/decisions.md)). Please also cite the data sources you rely on.

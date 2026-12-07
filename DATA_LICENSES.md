@@ -14,7 +14,7 @@ Everything in `data/` comes from the sources below. It is **not** covered by the
 
 ## Libraries and fonts
 - D3.js and TopoJSON — ISC License. Copies are served from `vendor/` (see `vendor/README.md`).
-- Archivo and Inter fonts — SIL Open Font License 1.1 (served by Google Fonts).
+- Archivo and Inter fonts — SIL Open Font License 1.1, served from this site (`vendor/fonts/`, from @fontsource/archivo and @fontsource/inter 5.3.1; licence texts included).
 
 ## Important
 - Because the Smithsonian volcano data is licensed for **non-commercial use only**, this project must stay non-commercial (no ads, no paid features, no selling) unless that data is removed or permission is obtained.

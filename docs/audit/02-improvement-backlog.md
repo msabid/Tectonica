@@ -327,3 +327,20 @@ Complexity: S < 1 day, M 1–5 days, L > 1 week. Times assume one experienced de
 
 **F60 · Link to official hazard agencies**: Opportunity · High · Phase 1
 - For the country tapped, link "Official earthquake and volcano alerts" (USGS, JMA, BMKG, PHIVOLCS, CSN, INGV and others) in a small static lookup table. This turns curiosity into safety information.
+
+## 2.4 Findings added after the audit (cycle 2)
+
+Found while testing the cycle-2 work in a browser. Both were present in commit 209d0a1 and are **fixed** in cycle 2, each with a regression test. They are scored with the same formula but kept out of the original ranking table, so that table still reproduces.
+
+**F61 · The Andes cross-section said "the Nazca plate sinking under the Nazca plate"**: Verified · High · Fixed
+- Evidence: `interpret()` (then `index.html`, now `js/app.js`) picked the largest plate on each side of the trench. On the overriding side the scan started at the trench sample, which still lies on the Nazca plate, and Nazca is larger than the Altiplano plate. Reproduced on the original commit with the "Andes (best example)" button.
+- Why it matters: the flagship example taught a contradiction. A teacher would lose trust in every other explanation.
+- Solution: the overriding plate is the largest plate on the far side *other than* the sinking plate. Now reads "the Nazca plate sinking under the Altiplano plate" (PB2002 puts the Altiplano microplate against the trench at 22°S).
+- Score: R2 U4 S4 P1 C1 K5 F5 = 62. Test: `tests/e2e/features.spec.js` "the Andes cut names the overriding plate".
+
+**F62 · Zoom buttons covered the search box on desktop**: Verified · Medium · Fixed
+- Evidence: `#zb` was positioned against the page, not the globe, so on a 1100 px window the buttons (x 1023–1067, y 10–204) covered the right end of the search box (x 607–1067, y 12–56). Measured on the original commit.
+- Solution: the buttons now sit inside the globe's frame (top right on desktop, a row in the bottom-right corner on phones).
+- Score: R1 U4 S1 P1 C1 K5 F5 = 48. Tests: "zoom buttons sit on the globe" and "on a phone, zoom buttons stay inside the globe area".
+
+**F30 and F31 confirmed by measurement**: the erupting-volcano pulse and the spin loop kept the main thread about 100% busy (5,001 and 5,003 ms of CPU per 5 s; `docs/bench/before-209d0a1.json`). Fixed in cycle 2 with an overlay canvas and an off-screen pause: 278 and 208 ms (`docs/bench/after-cycle2.json`).

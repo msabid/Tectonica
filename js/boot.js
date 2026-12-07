@@ -1,0 +1,2 @@
+/* Boot guard: if a script fails to load or crashes before the globe is ready, say so instead of showing "Loading" forever. */
+window.addEventListener('error',function(e){if(window.__tecReady)return;var t=e.target;if(t&&t!==window&&t.tagName!=='SCRIPT')return;var s=document.getElementById('status');if(s){s.style.display='';s.textContent="Tectonica couldn't start. Reload the page, or try another browser or network.";}},true);

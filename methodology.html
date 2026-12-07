@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How Tectonica works: methods, sources and limits</title>
+<meta name="description" content="How every number on the Tectonica globe is calculated, which data it comes from, how current it is, and what it cannot tell you.">
+<link rel="canonical" href="https://msabid.github.io/tectonica/methodology.html">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#070d18;--panel:#0f1a2b;--line:#22324a;--ink:#e8eef7;--mute:#9aabc2;--acc:#ff7a3d}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1,h2{font-family:Archivo,sans-serif;line-height:1.2}h1{font-size:30px;margin:10px 0 6px}h2{font-size:21px;margin:34px 0 8px;border-top:1px solid var(--line);padding-top:18px}
+h3{font-size:16px;margin:20px 0 4px}
+a{color:#9cc6ff}p,li{color:var(--ink)}.mute{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border-bottom:1px solid var(--line);text-align:left;padding:6px 8px;vertical-align:top}th{color:var(--mute);font-weight:600}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Back to the globe</a></p>
+<h1>How Tectonica works</h1>
+<p class="mute">Methods, sources and limits for every number the site shows. Last reviewed 7 December 2026. The code is the final word: each section names the file that does the work.</p>
+
+<div class="box"><b>Not a warning service.</b> Tectonica explains long-term patterns. It does not issue alerts, forecast earthquakes or eruptions, or assess the risk at any place. For official information, use your national geological or emergency service; the globe links to the right one for the place you tap (<a href="#agencies">list below</a>).</div>
+
+<nav aria-label="On this page"><ul>
+<li><a href="#place">Tapping a place</a></li><li><a href="#speed">Plate speeds and how sure they are</a></li><li><a href="#quakes">Earthquakes</a></li><li><a href="#volcanoes">Volcanoes and eruptions</a></li>
+<li><a href="#cut">Cross-sections</a></li><li><a href="#past">Time machine</a></li><li><a href="#fresh">How current the data is</a></li><li><a href="#agencies">Official agencies</a></li>
+<li><a href="#data">Open data, links and citing</a></li><li><a href="#limits">Known limits</a></li></ul></nav>
+
+<h2 id="place">Tapping a place</h2>
+<table><tr><th>Shown</th><th>How it is worked out</th><th>Source</th></tr>
+<tr><td>Plate</td><td>The smallest plate outline that contains the point.</td><td>Bird (2003) PB2002</td></tr>
+<tr><td>Distance to the nearest plate edge</td><td>Shortest great-circle distance to any boundary segment; the edge type (trench, ridge, transform…) is the PB2002 class of that segment.</td><td>Bird (2003)</td></tr>
+<tr><td>Speed against the neighbouring plate</td><td>The relative speed PB2002 gives for that boundary segment.</td><td>Bird (2003)</td></tr>
+<tr><td>Height or depth</td><td>Nearest cell of a 0.3° grid (about 33 km), so small peaks and trenches are smoothed.</td><td>SRTM15+ (Tozer et al., 2019)</td></tr>
+<tr><td>Nearest volcano</td><td>Great-circle distance to every volcano active in the last ~12,000 years.</td><td>Smithsonian GVP</td></tr>
+<tr><td>Big earthquakes nearby</td><td>Count and largest magnitude of M5+ earthquakes within 250 km since 2016, including any newer M5+ events in the live feed.</td><td>USGS ComCat</td></tr>
+<tr><td>Seafloor age</td><td>Bilinear interpolation of the present-day age grid; shown only where the sea is deeper than 200 m.</td><td>Müller et al. (2019)</td></tr>
+</table>
+<p class="mute">Code: <code>inspect()</code> in <code>js/app.js</code>.</p>
+
+<h2 id="speed">Plate speeds and how sure they are</h2>
+<p>"Speed vs the mantle" is how fast the ground moves relative to the deep mantle in the Müller et al. (2019) plate model. For each PB2002 plate, Tectonica fits one rotation (an Euler vector) by least squares to the model's velocities on a 2° grid inside the plate (<code>euler()</code> in <code>tools/build_reference.py</code>). The speed at any point on that plate comes from its rotation.</p>
+<p>Each speed now carries a confidence label, from the fit itself (<code>speedConfidence()</code> in <code>js/lib.js</code>):</p>
+<table><tr><th>Label</th><th>Rule</th></tr>
+<tr><td>Good</td><td>At least 30 grid points on the plate, and typical misfit (root-mean-square) no more than a quarter of the speed.</td></tr>
+<tr><td>Fair</td><td>At least 10 points, and misfit no more than 60% of the speed.</td></tr>
+<tr><td>Rough</td><td>Anything else, or no fit at all. Then the speed is read from the nearest point of the model's own grid.</td></tr></table>
+<p>38 of the 52 plates have a fit. The 14 without one are small plates with fewer than 4 grid points: NI, MO, SS, NB, JF, FT, SL, RI, MN, CR, BR, EA, JZ, GP. Several fits use only 4–9 points; their low misfit does not mean they are accurate, which is why the label also requires enough points. These fits are waiting for review by a geoscientist (<a href="docs/data-pipeline.md">data pipeline notes</a>).</p>
+<p>Real plates also deform near their edges, and GPS measurements at a given place can differ from the model by several millimetres a year.</p>
+
+<h2 id="quakes">Earthquakes</h2>
+<ul>
+<li><b>Earthquakes layer:</b> magnitude 4.5+ in the past 30 days, read directly from the <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS live feed</a> when you turn the layer on, and again every 5 minutes while the page is open. If USGS can't be reached, a saved copy is shown and labelled as such.</li>
+<li><b>Record since 2016</b> (used for "nearby" counts and cross-sections): every M5+ event from the USGS catalogue, fetched year by year, plus newer M5+ events from the live feed.</li>
+<li>Colour shows depth (yellow under 70 km, orange 70–300 km, purple deeper); dot size shows magnitude.</li>
+<li>USGS revises locations and magnitudes after the fact; the saved record is refreshed every 3 hours.</li></ul>
+
+<h2 id="volcanoes">Volcanoes and eruptions</h2>
+<p>Volcano positions and last-eruption years come from the Smithsonian <a href="https://volcano.si.edu/">Volcanoes of the World</a> database. "Erupting" means the volcano is on the Smithsonian list of continuing eruptions, saved with the site because their server can't be read from a browser. The list's date is always shown. If it is more than 21 days old, the globe stops calling anything "erupting" and says the list is out of date.</p>
+
+<h2 id="cut">Cross-sections</h2>
+<ul>
+<li>The line from A to B is a great circle, sampled at 240 points. The top panel is ground height along the line, with height exaggerated so it is visible (the factor is shown).</li>
+<li>The bottom panel shows every M5+ earthquake since 2016 within 150 km of the line, placed by its distance along the line and its depth.</li>
+<li>Plate-edge marks are boundary segments within 60 km of the line.</li>
+<li>The one-sentence explanation follows simple rules: if the line crosses a trench and at least 4 earthquakes are deeper than 70 km, it describes a sinking plate; otherwise it mentions a ridge, a collision zone, or quiet plate interiors. It is a reading aid, not an interpretation of the geology.</li>
+<li>"Download earthquakes (CSV)" exports the plotted events with their positions, depths and magnitudes, plus a header that records the line, the data period, the source and a link back to the same cut.</li></ul>
+
+<h2 id="past">Time machine</h2>
+<ul>
+<li>Positions are reconstructed by the GPlates Web Service with the Müller et al. (2019) model every 10 million years from 0 to 240 million years ago; in between, positions are interpolated in a straight line.</li>
+<li>The land shapes are <em>today's</em> coastlines moved back in time. Real ancient shorelines were different, because sea level changed.</li>
+<li>Plate edges in this view come from the same model, so they differ slightly from the PB2002 edges in the Plates view.</li>
+<li>City positions are reconstructed with the plate each city sits on today. A city on land that did not yet exist is hidden at that time.</li></ul>
+
+<h2 id="fresh">How current the data is</h2>
+<table><tr><th>Data</th><th>Updated</th></tr>
+<tr><td>Earthquakes layer</td><td>Live from USGS, re-checked every 5 minutes</td></tr>
+<tr><td>Earthquake record, eruption list, volcano list</td><td>Fetched every 3 hours by a scheduled job, checked by <code>tools/validate.py</code>, and published when the owner approves the pull request</td></tr>
+<tr><td>Plates, borders, cities, elevation, seafloor age, time machine</td><td>Reference data, rebuilt from source with <code>tools/build_reference.py</code>; how closely each file is reproduced is recorded in <code>docs/data-pipeline.md</code></td></tr></table>
+<p>Each file's size, hash and last update are listed in <a href="data/catalog.json">data/catalog.json</a>.</p>
+
+<h2 id="agencies">Official agencies</h2>
+<p>When you tap a place, an earthquake or a volcano, the card links to the national service for that country (found from country borders, or the nearest city at sea), plus the USGS and the <a href="https://www.emsc-csem.org/">EMSC</a>. The list is in <code>js/lib.js</code>. Each link was checked on 7 December 2026: all answered except BMKG (Indonesia) and the Servicio Geológico Colombiano, which refused automated checks but are the official services. Services in India, Iran, Nepal, Pakistan and Venezuela did not answer the check, so for those countries only the global services are shown until they can be verified.</p>
+
+<h2 id="data">Open data, links and citing</h2>
+<ul>
+<li><b>Data files:</b> every file behind the globe is listed in <a href="data/catalog.json">data/catalog.json</a> with its format, source, licence and SHA-256 hash. Each file keeps its source's licence; the Smithsonian volcano data is for non-commercial use only.</li>
+<li><b>Links:</b> the globe's links can hold a view, a place, a zoom, a time and a cross-section, for example <code>?v=past&amp;t=200&amp;lat=40.4&amp;lon=-3.7</code> or <code>?a=-90,-22&amp;b=-58,-20&amp;l=quakes</code>. Parameters: <code>v</code> (earth, plates, past), <code>lat</code>, <code>lon</code>, <code>z</code> (0.8–25), <code>t</code> (0–240 million years ago), <code>a</code> and <code>b</code> (lon,lat of the cut's ends), <code>l</code> (layers switched on). Anything malformed is ignored.</li>
+<li><b>Citing:</b> cite the original data sources, and Tectonica itself using <a href="CITATION.cff">CITATION.cff</a> if you used its processing or pictures.</li></ul>
+
+<h2 id="limits">Known limits</h2>
+<ul>
+<li>The plate speeds are one model's estimate; see the confidence labels above.</li>
+<li>The plate-model velocity grid has gaps (cells with no value) that are filled from neighbouring cells within about 6°.</li>
+<li>The two plate models (Bird 2003 for today, Müller et al. 2019 for motion and the past) do not draw the same edges.</li>
+<li>Earthquake counts depend on the catalogue's completeness, which varies by region and year.</li>
+<li>Country borders are for illustration and imply no position on disputed territories.</li></ul>
+<p class="mute">Found a mistake? Please open an issue on the project's code repository.</p>
+</main>
+</body>
+</html>

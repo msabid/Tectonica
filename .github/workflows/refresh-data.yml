@@ -32,6 +32,8 @@ jobs:
           python-version: '3.12'
       - name: Fetch from USGS and the Smithsonian
         run: python3 tools/fetch_live.py
+      - name: Update the open-data catalogue (sizes, hashes, dates)
+        run: python3 tools/catalog.py
       - name: Validate (structure, ranges, freshness, no sudden drops vs main)
         run: python3 tools/validate.py --fresh --against HEAD
       - name: Open or update the data pull request

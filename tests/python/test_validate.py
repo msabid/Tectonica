@@ -14,9 +14,10 @@ class ValidateTest(unittest.TestCase):
     def setUp(self):
         # Work on a copy so the real files are never touched.
         self.tmp = tempfile.mkdtemp()
-        for d in ('data', 'vendor', 'tools'):
+        for d in ('data', 'vendor', 'tools', 'js'):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(self.tmp, d))
-        shutil.copy(os.path.join(ROOT, 'index.html'), self.tmp)
+        for f in ('index.html', 'methodology.html'):
+            shutil.copy(os.path.join(ROOT, f), self.tmp)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -24,6 +25,20 @@ class ValidateTest(unittest.TestCase):
     def test_committed_data_passes(self):
         r = run(self.tmp, '--against', 'none')
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_out_of_date_catalogue_fails(self):
+        p = os.path.join(self.tmp, 'data', 'erupting.json')
+        with open(p, 'a') as f:
+            f.write(' ')
+        r = run(self.tmp, '--against', 'none')
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('catalog', r.stdout)
+
+    def test_missing_script_fails(self):
+        os.remove(os.path.join(self.tmp, 'js', 'lib.js'))
+        r = run(self.tmp, '--against', 'none')
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('js/lib.js', r.stdout)
 
     def test_changed_vendor_file_fails(self):
         with open(os.path.join(self.tmp, 'vendor', 'd3-7.8.5.min.js'), 'a') as f:

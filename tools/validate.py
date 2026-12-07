@@ -13,7 +13,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = lambda *p: os.path.join(ROOT, 'data', *p)
 errors, notes = [], []
 VENDOR = {'vendor/d3-7.8.5.min.js': 'd6b03aefc9f6c44c7bc78713679c78c295028fa914319119e5cc4b4954855b1c',
-          'vendor/topojson-3.0.2.min.js': 'b47a003c6a0d761211dbc60797d0d62f37917ddc228241fb38205732b1d78683'}
+          'vendor/topojson-3.0.2.min.js': 'b47a003c6a0d761211dbc60797d0d62f37917ddc228241fb38205732b1d78683',
+          'vendor/fonts/archivo-latin-500-normal.woff2': 'ab74eca5ad115fe4cfec82ba641e5d37e4d92c58dfb1bfc1e464e9039c9d17cf',
+          'vendor/fonts/archivo-latin-700-normal.woff2': 'abada6cd4c92a9a706f6d7ed3189f322ff43dd78b9402c7d1137465b861d2a04',
+          'vendor/fonts/archivo-latin-ext-500-normal.woff2': '28cec7e09bdc84d89729f161eadaead32eb25b7ce7de26117fb82d0834c432d9',
+          'vendor/fonts/archivo-latin-ext-700-normal.woff2': '8affe3b4758ec03c7c1a8b40c119209cbb1815fd836160570f94935ce9a683ec',
+          'vendor/fonts/inter-latin-400-normal.woff2': '8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc',
+          'vendor/fonts/inter-latin-500-normal.woff2': 'f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f',
+          'vendor/fonts/inter-latin-600-normal.woff2': 'f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a',
+          'vendor/fonts/inter-latin-ext-400-normal.woff2': '6744a7f509ebc6ab220a6cd4ea77e898adf014f03d88dcda5d45d8a9feefb4e9',
+          'vendor/fonts/inter-latin-ext-500-normal.woff2': '2c6fbc42d315528beb06c1096df45487bf4186c4b78b8111d12c9c951f8acca2',
+          'vendor/fonts/inter-latin-ext-600-normal.woff2': 'e4bdf67b0cd15ca9e184509275be95db942195d3cc2b17f6a0452f2adf75d0bf',
+          'vendor/fonts/inter-vietnamese-400-normal.woff2': '547ad9fdaeb0ae43487f4b8a02e47c36553c0c0cb73c8aa98f93b7b615f6b55d',
+          'vendor/fonts/inter-vietnamese-500-normal.woff2': '44e36aa5a8f12130029a29bb0e6695d0262b67446ce321e878b1fb56162b5de6',
+          'vendor/fonts/inter-vietnamese-600-normal.woff2': '1aeb94ae9db052a4a2fe6f3046f928cff1fdbd7abdf870a9a01c13cae6faeba5',
+          'vendor/fonts/fonts.css': 'f4a217d5d2d6b505cd50ac4d9ef155bab671942e2585324b89c2c2804ebc1558',}
 FRAMES = list(range(0, 241, 10))
 
 
@@ -121,9 +135,19 @@ def reference():
 
 
 def site():
-    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    for path in sorted(set(re.findall(r"""['"`]((?:data|vendor)/[\w./-]+\.(?:json|js|webp|png))""", html))):
-        check(os.path.exists(os.path.join(ROOT, path)), f'index.html refers to missing file {path}')
+    pages = ['index.html', 'methodology.html'] + sorted(glob.glob(os.path.join(ROOT, 'js', '*.js')))
+    for page in pages:
+        page = os.path.relpath(os.path.join(ROOT, page), ROOT)
+        if not check(os.path.exists(os.path.join(ROOT, page)), f'{page} missing'):
+            continue
+        text = open(os.path.join(ROOT, page), encoding='utf-8').read()
+        for path in sorted(set(re.findall(r"""['"`(]((?:data|vendor|js)/[\w./-]+\.(?:json|js|webp|png|css|woff2))""", text))):
+            check(os.path.exists(os.path.join(ROOT, path)), f'{page} refers to missing file {path}')
+    css = open(os.path.join(ROOT, 'vendor', 'fonts', 'fonts.css'), encoding='utf-8').read()
+    for f in re.findall(r'url\(\./([\w.-]+)\)', css):
+        check(os.path.exists(os.path.join(ROOT, 'vendor', 'fonts', f)), f'fonts.css refers to missing file {f}')
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'catalog.py'), '--check'], capture_output=True, text=True)
+    check(r.returncode == 0, 'catalog: ' + (r.stdout + r.stderr).strip())
     for path, sha in VENDOR.items():
         p = os.path.join(ROOT, path)
         if check(os.path.exists(p), f'{path} missing'):

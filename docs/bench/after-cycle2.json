@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-07T05:15:41.383Z",
+  "runs": 3,
+  "ready_ms_median": 642,
+  "own_kb_median": 1706,
+  "outside_requests_at_start": {},
+  "cpu_ms_per_5s_idle_volcanoes": 278,
+  "cpu_ms_per_5s_offscreen_spin": 208,
+  "raw": {
+    "date": "2026-12-07T05:15:41.383Z",
+    "runs": 3,
+    "ready_ms": [
+      600,
+      761,
+      642
+    ],
+    "own_kb": [
+      1720,
+      1706,
+      1423
+    ],
+    "outside": {},
+    "cpu_idle_volcanoes_ms": [
+      250,
+      283,
+      278
+    ],
+    "cpu_offscreen_spin_ms": [
+      207,
+      208,
+      244
+    ]
+  }
+}

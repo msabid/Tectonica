@@ -1,0 +1,734 @@
+{
+ "name": "Tectonica open data",
+ "description": "Data files behind the Tectonica globe. Each file keeps the licence of its source; cite the sources listed. Formats are described per file; see also docs/open-data.md.",
+ "site": "https://msabid.github.io/tectonica/",
+ "how_to_cite": "Cite the original sources listed for each file, and Tectonica (see CITATION.cff) if you used its processing.",
+ "files": [
+  {
+   "path": "data/admin1.json",
+   "url": "https://msabid.github.io/tectonica/data/admin1.json",
+   "title": "Province and state borders",
+   "description": "TopoJSON, object adm1l (lines).",
+   "bytes": 1859507,
+   "sha256": "27f0561b2ed61dbeb2591d6c24c2ed1eb0222c58138dcaf9122196eb18d601a1",
+   "sources": [
+    {
+     "source": "Natural Earth (country shapes packaged by world-atlas, ISC)",
+     "url": "https://www.naturalearthdata.com",
+     "licence": "Public domain"
+    }
+   ]
+  },
+  {
+   "path": "data/admin1_points.json",
+   "url": "https://msabid.github.io/tectonica/data/admin1_points.json",
+   "title": "Province and state names",
+   "description": "[[name, country, lon, lat]] for search.",
+   "bytes": 474933,
+   "sha256": "80a5639385a339b93dca8e029e8224b395088ff37f348573853349c8985097e0",
+   "sources": [
+    {
+     "source": "Natural Earth (country shapes packaged by world-atlas, ISC)",
+     "url": "https://www.naturalearthdata.com",
+     "licence": "Public domain"
+    }
+   ]
+  },
+  {
+   "path": "data/age.json",
+   "url": "https://msabid.github.io/tectonica/data/age.json",
+   "title": "Seafloor age",
+   "description": "Grid: {w, h, x0, y0, step, b64: uint8 million years, 255 = no data}.",
+   "bytes": 962472,
+   "sha256": "629419d56054e4547c66e4710df82754328de80676bf9d9aad7377cd9f389f98",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/boundaries.json",
+   "url": "https://msabid.github.io/tectonica/data/boundaries.json",
+   "title": "Plate boundaries",
+   "description": "[[class, plate pair, relative speed mm/yr, [[lon, lat], ...], inside orogen 0/1]]; classes as in PB2002 (SUB, OSR, OTF, CCB, CRB, CTF, OCB).",
+   "bytes": 155944,
+   "sha256": "9858e2f58f5288044a1daa66c1a2e370ed63265f6cdce3584f56ab6f69ef56b2",
+   "sources": [
+    {
+     "source": "Bird (2003) PB2002 plate model, GIS conversion by Hugo Ahlenius",
+     "url": "https://github.com/fraxen/tectonicplates",
+     "licence": "ODC-By 1.0",
+     "doi": "10.1029/2001GC000252"
+    }
+   ]
+  },
+  {
+   "path": "data/cities.json",
+   "url": "https://msabid.github.io/tectonica/data/cities.json",
+   "title": "Cities",
+   "description": "Places of about 40,000+ people and national capitals: [[name, country, lon, lat, population, rank, capital 0/1, admin1, ascii name]].",
+   "bytes": 1124362,
+   "sha256": "69f14e83a94597c1e7ad91c50e7e9830429b222ea40d2414a02baee2b128a49e",
+   "sources": [
+    {
+     "source": "GeoNames cities15000",
+     "url": "https://www.geonames.org",
+     "licence": "CC BY 4.0"
+    }
+   ]
+  },
+  {
+   "path": "data/countries-110m.json",
+   "url": "https://msabid.github.io/tectonica/data/countries-110m.json",
+   "title": "Countries (coarse)",
+   "description": "TopoJSON world-atlas 110m.",
+   "bytes": 107761,
+   "sha256": "2516c915867c7baf18ddec727aec46c315541a07cfb3d79a6559b05d5e94eee8",
+   "sources": [
+    {
+     "source": "Natural Earth (country shapes packaged by world-atlas, ISC)",
+     "url": "https://www.naturalearthdata.com",
+     "licence": "Public domain"
+    }
+   ]
+  },
+  {
+   "path": "data/countries-50m.json",
+   "url": "https://msabid.github.io/tectonica/data/countries-50m.json",
+   "title": "Countries",
+   "description": "TopoJSON world-atlas 50m.",
+   "bytes": 756420,
+   "sha256": "04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394",
+   "sources": [
+    {
+     "source": "Natural Earth (country shapes packaged by world-atlas, ISC)",
+     "url": "https://www.naturalearthdata.com",
+     "licence": "Public domain"
+    }
+   ]
+  },
+  {
+   "path": "data/elev.json",
+   "url": "https://msabid.github.io/tectonica/data/elev.json",
+   "title": "Elevation and sea depth",
+   "description": "Grid at 0.3 degrees: {w, h, x0, y0, step, b64: little-endian int16 metres}.",
+   "bytes": 1924872,
+   "sha256": "7b2ba539bb342f5d11921a2f39ac953a1fc94b0ebedbb421ec91d51d537597bb",
+   "sources": [
+    {
+     "source": "SRTM15+ (Tozer et al., 2019), via the GPlates data repository",
+     "url": "https://doi.org/10.1029/2019EA000658",
+     "licence": "CC BY 4.0",
+     "doi": "10.1029/2019EA000658"
+    }
+   ]
+  },
+  {
+   "path": "data/erupting.json",
+   "url": "https://msabid.github.io/tectonica/data/erupting.json",
+   "title": "Continuing eruptions",
+   "description": "Volcanoes on the Smithsonian list of continuing eruptions. {asof: date, e: [[name, lon, lat, start yyyymmdd]]}",
+   "bytes": 1363,
+   "sha256": "7ebd7c5ef8096e0c5454d3fc99d4e1df8c556ed88a96641b8e25c5759129d572",
+   "sources": [
+    {
+     "source": "Smithsonian Institution, Global Volcanism Program, Volcanoes of the World",
+     "url": "https://volcano.si.edu/",
+     "licence": "Smithsonian Terms of Use: non-commercial educational use",
+     "doi": "10.5479/si.GVP.VOTW5-2026.5.4"
+    }
+   ],
+   "updated": "2026-12-06"
+  },
+  {
+   "path": "data/euler.json",
+   "url": "https://msabid.github.io/tectonica/data/euler.json",
+   "title": "Plate rotation fits",
+   "description": "Per PB2002 plate: [wx, wy, wz, samples, rms_mm_per_yr] least-squares fit to velocity.json; null where fewer than 4 samples.",
+   "bytes": 1646,
+   "sha256": "4d2056b13bdbb2b9fee2149045adb670e92f1748f1e85a19e2b4b84240abd1c8",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    },
+    {
+     "source": "Bird (2003) PB2002 plate model, GIS conversion by Hugo Ahlenius",
+     "url": "https://github.com/fraxen/tectonicplates",
+     "licence": "ODC-By 1.0",
+     "doi": "10.1029/2001GC000252"
+    }
+   ]
+  },
+  {
+   "path": "data/marine.json",
+   "url": "https://msabid.github.io/tectonica/data/marine.json",
+   "title": "Sea and ocean names",
+   "description": "GeoJSON polygons of marine areas.",
+   "bytes": 72436,
+   "sha256": "188b54892f5de6a9e8d82f15f33705592a8f76cd82a7d77a7237540af4ff0007",
+   "sources": [
+    {
+     "source": "Natural Earth (country shapes packaged by world-atlas, ISC)",
+     "url": "https://www.naturalearthdata.com",
+     "licence": "Public domain"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b0.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b0.json",
+   "title": "Plate edges 0 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 82546,
+   "sha256": "a978e1403a2c15ae245320f19db677c9bcb174f1aef094e7df96c5e1a4a32361",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b10.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b10.json",
+   "title": "Plate edges 10 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 71761,
+   "sha256": "6c01658950d8fd5c7edfccedc627aabb6fdb1c6bd867c83d4053671c00dcbe51",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b100.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b100.json",
+   "title": "Plate edges 100 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 76365,
+   "sha256": "a54cc79f32dd828e6ff479cf8c36bfd3e01403e916322e208e202f876d493f3b",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b110.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b110.json",
+   "title": "Plate edges 110 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 67319,
+   "sha256": "52c7c296927c71cb6bb908e08aff4f61665b5c6959951d2c2baa1b881c3f0383",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b120.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b120.json",
+   "title": "Plate edges 120 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 104050,
+   "sha256": "87e4beb147a8d7101085d88f3be4352f6479a7dcc973e4e3bcec11ad23e531b4",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b130.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b130.json",
+   "title": "Plate edges 130 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 95600,
+   "sha256": "fa1dfde182e97ea7e19605dca5aa6a2e51063ca2ede178b957821d8d0b9b019f",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b140.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b140.json",
+   "title": "Plate edges 140 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 91875,
+   "sha256": "0f7659313900a45be410014e3674682d8e4a211fc07f05e10e722937c3b20dec",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b150.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b150.json",
+   "title": "Plate edges 150 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 41250,
+   "sha256": "ed839476ccb1b8f7fa1cce0f68bf82b55c13bd041ec0f9e3f1a79be481655688",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b160.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b160.json",
+   "title": "Plate edges 160 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 40021,
+   "sha256": "59bea7497814e5adeb5e4254a23f8d774b5c6bc6c0f3d76bb9a210f4ab26764b",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b170.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b170.json",
+   "title": "Plate edges 170 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 28695,
+   "sha256": "404c0ca6fe52e7853f7213f855c2c42ec55683b5f1f5e3dda9f10e13c7258b26",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b180.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b180.json",
+   "title": "Plate edges 180 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 25812,
+   "sha256": "42847bc4e1ecab696a718b3bfcbcc8e5c8f0047ad08953950924e7552e8d5503",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b190.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b190.json",
+   "title": "Plate edges 190 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 25874,
+   "sha256": "43b0ec6a7c93d652353992c78c286cdb7df2baf350bf64cc4b073dab767bd267",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b20.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b20.json",
+   "title": "Plate edges 20 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 65139,
+   "sha256": "40724e00346cae953200e1f2d6e3a41884fcda556d86f53d5506408feeb267d4",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b200.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b200.json",
+   "title": "Plate edges 200 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 20826,
+   "sha256": "15d450a971dc09b07ec39777da92171917b705abd0a9a37c3fd22c3c413cd0b4",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b210.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b210.json",
+   "title": "Plate edges 210 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 15413,
+   "sha256": "aa50c6bee7937c0862a5239221dec99ba04f368fb1286637f942cde5fd6fc913",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b220.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b220.json",
+   "title": "Plate edges 220 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 15381,
+   "sha256": "726c67100d1fe5a16b32a00fb4c6691dab4b2c263d72219b7e7f606a23aa8357",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b230.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b230.json",
+   "title": "Plate edges 230 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 16862,
+   "sha256": "79385c42deb9e26f059d29fdbdf6793504b07b8a346b9be9238b839a73b404b8",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b240.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b240.json",
+   "title": "Plate edges 240 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 16053,
+   "sha256": "822454933a21715ab9990b490bb83ed98e6e7e9b4a2149833d80798214205dfb",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b30.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b30.json",
+   "title": "Plate edges 30 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 62090,
+   "sha256": "e7dbd145965544e3da7dda2d7a6312115cde5d39cd99ae31d45b51a6edb79d62",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b40.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b40.json",
+   "title": "Plate edges 40 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 87434,
+   "sha256": "e4e5e357a2edbd2883b71649af7e8054dc6da9b104c7378e9b392b081b3262c6",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b50.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b50.json",
+   "title": "Plate edges 50 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 81220,
+   "sha256": "0e00beb54d436db9ec2d2cdc179de24a0e4e99a58f90870285222807bffba57a",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b60.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b60.json",
+   "title": "Plate edges 60 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 80641,
+   "sha256": "00892bda3f0e510c8bd8ee7a69376cde703a4cd1876a5b1b1b677ea1407f68bd",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b70.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b70.json",
+   "title": "Plate edges 70 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 74801,
+   "sha256": "9a6ef3f48d689f3ae96db78aff03f2ef233db24fec7f6eec8ed0797f1465d416",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b80.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b80.json",
+   "title": "Plate edges 80 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 69759,
+   "sha256": "ba3bde875437372a4a366d6fbe24cac00cc1a57741c7cff7ed9ed3464af2292d",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/b90.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/b90.json",
+   "title": "Plate edges 90 million years ago",
+   "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
+   "bytes": 85946,
+   "sha256": "3b72437267fd831d942074efab0dcc700ed3270057e5789ad39240eb4e5525be",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/cities.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/cities.json",
+   "title": "Past city positions",
+   "description": "Same order as cities.json. {n, frames: {Ma: base64 int16 pairs of 0.01 degrees, 32767 = did not exist}}.",
+   "bytes": 2029336,
+   "sha256": "ab51d94235547a54d6b5046d88b342028b9aa8b2d1b9453ad5eeb306ac118043",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    },
+    {
+     "source": "GeoNames cities15000",
+     "url": "https://www.geonames.org",
+     "licence": "CC BY 4.0"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/coast.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/coast.json",
+   "title": "Past coastlines",
+   "description": "Today's coastlines moved to past positions every 10 Myr, 0-240 Ma. Base rings plus per-frame int16 0.01 degree coordinates (base64).",
+   "bytes": 1622093,
+   "sha256": "82b26e2b4fc77257cad10ab0aaa798212b558a46e3da222807901335f103a8a8",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/paleo/labels.json",
+   "url": "https://msabid.github.io/tectonica/data/paleo/labels.json",
+   "title": "Past continent labels",
+   "description": "{names, frames: {Ma: [[lon, lat] or null]}}.",
+   "bytes": 5047,
+   "sha256": "3e8e51816ad4317b9459d6cea457d8d800bb5a73ad67f92d7eb14b60dbd98811",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/plategrid.json",
+   "url": "https://msabid.github.io/tectonica/data/plategrid.json",
+   "title": "Plate lookup grid",
+   "description": "Plate code at each grid point: {lon0, lat0, step, nx, ny, codes, g (one character per cell)}.",
+   "bytes": 28896,
+   "sha256": "203db0eabb47d5ce0831148f2a5c0f8302e3fd27dd756d52b0f814390fab4b6f",
+   "sources": [
+    {
+     "source": "Bird (2003) PB2002 plate model, GIS conversion by Hugo Ahlenius",
+     "url": "https://github.com/fraxen/tectonicplates",
+     "licence": "ODC-By 1.0",
+     "doi": "10.1029/2001GC000252"
+    }
+   ]
+  },
+  {
+   "path": "data/plates.json",
+   "url": "https://msabid.github.io/tectonica/data/plates.json",
+   "title": "Plate shapes",
+   "description": "GeoJSON FeatureCollection of PB2002 plates (properties Code, PlateName), simplified.",
+   "bytes": 110853,
+   "sha256": "ef90340312ac2f5eb5d3b7102571bb6d504f6e39037b764b60e4ebf67b8aad08",
+   "sources": [
+    {
+     "source": "Bird (2003) PB2002 plate model, GIS conversion by Hugo Ahlenius",
+     "url": "https://github.com/fraxen/tectonicplates",
+     "licence": "ODC-By 1.0",
+     "doi": "10.1029/2001GC000252"
+    }
+   ]
+  },
+  {
+   "path": "data/quakes_m5.json",
+   "url": "https://msabid.github.io/tectonica/data/quakes_m5.json",
+   "title": "Earthquake record since 2016",
+   "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
+   "bytes": 432425,
+   "sha256": "62d5ef9dc8bf0f1ead084fd23a7ab442dea295e24d7be47f340fd29ee03c75b0",
+   "sources": [
+    {
+     "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
+     "url": "https://earthquake.usgs.gov/",
+     "licence": "Public domain (U.S. Government work)"
+    }
+   ],
+   "updated": "2026-12-07T01:08:45.021000Z"
+  },
+  {
+   "path": "data/quakes_month.json",
+   "url": "https://msabid.github.io/tectonica/data/quakes_month.json",
+   "title": "Recent earthquakes",
+   "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
+   "bytes": 34593,
+   "sha256": "40f8d05bbcac4984f0e96fc19fa6574b6e0931716c59bd7cd70ed1998342c194",
+   "sources": [
+    {
+     "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
+     "url": "https://earthquake.usgs.gov/",
+     "licence": "Public domain (U.S. Government work)"
+    }
+   ],
+   "updated": "2026-12-07T02:38:11Z"
+  },
+  {
+   "path": "data/velocity.json",
+   "url": "https://msabid.github.io/tectonica/data/velocity.json",
+   "title": "Plate velocity grid",
+   "description": "Velocity relative to the mantle on a 2 degree grid: {lon0, lat0, step, nx, ny, v: [[east, north] mm/yr or null]}.",
+   "bytes": 189298,
+   "sha256": "6adf28d248df076e0126e41a0a21ac4ce157bfda11bce9cd71dbb35d4ef965f0",
+   "sources": [
+    {
+     "source": "Müller et al. (2019) plate model, EarthByte Group, via the GPlates Web Service",
+     "url": "https://www.earthbyte.org",
+     "licence": "CC BY 3.0",
+     "doi": "10.1029/2018TC005462"
+    }
+   ]
+  },
+  {
+   "path": "data/volcanoes.json",
+   "url": "https://msabid.github.io/tectonica/data/volcanoes.json",
+   "title": "Holocene volcanoes",
+   "description": "Volcanoes active in the last ~12,000 years. [[name, country, type, last eruption year (negative = BCE), elevation_m, lon, lat]]",
+   "bytes": 79620,
+   "sha256": "db39d7472a6abee4c0444caf3615bd873dd6ca0fdc72a28accc20c6dd5444606",
+   "sources": [
+    {
+     "source": "Smithsonian Institution, Global Volcanism Program, Volcanoes of the World",
+     "url": "https://volcano.si.edu/",
+     "licence": "Smithsonian Terms of Use: non-commercial educational use",
+     "doi": "10.5479/si.GVP.VOTW5-2026.5.4"
+    }
+   ]
+  }
+ ]
+}

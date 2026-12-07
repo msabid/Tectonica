@@ -20,7 +20,7 @@ async function search(page, text) {
 test('boots without errors and without any CDN', async ({ page }) => {
   const errors = [], external = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== 'localhost' && !/fonts\.(googleapis|gstatic)\.com|earthquake\.usgs\.gov/.test(u.hostname)) external.push(u.hostname); });
+  page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== 'localhost' && u.hostname !== 'earthquake.usgs.gov') external.push(u.hostname); });
   await page.goto('/');
   await ready(page);
   expect(errors).toEqual([]);
