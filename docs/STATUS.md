@@ -8,8 +8,8 @@ A living report, updated at the end of every development cycle. Newest cycle fir
 |---|---|
 | Live site | **Not published.** The repository is private and GitHub Pages is off (decision D4). Every change is on branch `claude/admiring-hawking-r4h844`, waiting for the owner. |
 | Running cost | **$0 a month.** No new recurring costs in cycles 1–2. |
-| Tests | 28 browser tests, 9 unit tests (about 8,000 random cases), 6 validator tests: **all passing** (cycle 2 run) |
-| Findings | 62 defects and opportunities (F01–F62), 100 product opportunities (P01–P100) |
+| Tests | 34 browser tests (incl. axe scans of 3 pages), 9 unit tests (about 8,000 random cases), 6 validator tests: **all passing** (end of cycle 2) |
+| Findings | 62 audit findings (F01–F62), 11 review findings (all fixed), 100 product opportunities (P01–P100) |
 | Owner actions waiting | Merge the branch; allow Actions to open pull requests; decide public repo vs Cloudflare Pages (D4); then publish |
 
 ## Original product (before cycle 1)
@@ -36,7 +36,7 @@ A single static `index.html` with a D3 globe: Earth, Plates and Time machine vie
 | Open-data catalogue with formats, licences, sizes, hashes and update dates; refreshed by the data job and checked by the validator | `tools/catalog.py`, `data/catalog.json`, `tools/validate.py`, `.github/workflows/refresh-data.yml`, `docs/open-data.md` | 2 new validator tests |
 | Self-hosted fonts and a Content-Security-Policy; no request to any server except USGS | `vendor/fonts/`, `index.html` | Browser tests: no policy violations through a full tour; no outside hosts contacted |
 | JavaScript moved out of the page into `js/`; pure helpers separated and unit-tested | `js/boot.js`, `js/lib.js`, `js/app.js` | All earlier tests still pass |
-| Pulsing rings on a separate overlay canvas; spinning pauses when the globe is off screen | `js/app.js` | CPU per 5 s: 5,001 → 278 ms and 5,003 → 208 ms (`docs/bench/`) |
+| Pulsing rings on a separate overlay canvas; spinning pauses when the globe is off screen | `js/app.js` | CPU per 5 s: 5,001 → 278–457 ms and 5,003 → 208–344 ms (`docs/bench/`) |
 | Screen-reader description of the globe (view, centre, country, layers, quakes on screen, selection); search as an ARIA combobox with a result count | `index.html`, `js/app.js` | 2 browser tests; axe scans of 3 pages: no serious or critical issues |
 | Fixed F61 (Andes text) and F62 (zoom buttons) | `js/app.js`, `index.html` | Regression tests, desktop and phone |
 | Request timeout for the live USGS feed (15 s, then the saved copy) | `js/app.js` | Covered by "still starts when every outside server is blocked" |
@@ -47,12 +47,12 @@ A single static `index.html` with a D3 globe: Earth, Plates and Time machine vie
 | Metric | Before (209d0a1) | After | Change |
 |---|---|---|---|
 | Requests to other servers while starting | 1 (Google Fonts) | 0 | Better (privacy) |
-| CPU per 5 s, idle, volcano layer on | 5,001 ms | 278 ms | 18× less |
-| CPU per 5 s, spinning, scrolled out of view | 5,003 ms | 208 ms | 24× less |
+| CPU per 5 s, idle, volcano layer on | 5,001 ms | 278–457 ms | 11–18× less |
+| CPU per 5 s, spinning, scrolled out of view | 5,003 ms | 208–344 ms | 15–24× less |
 | Time until the globe is ready | 608 ms | 642 ms | Same within noise (runs ranged 589–737 ms before) |
 | Bytes from the site until ready | 1,646 KB | 1,706 KB | +60 KB: fonts now come from the site instead of Google |
 
-These are lab numbers from a fast machine with outside servers blocked. They show relative change, not what a visitor on a phone will see.
+The ranges cover 9 runs over three benchmark sessions; re-running an identical build moved the numbers by up to ±30%, so treat small differences as noise. These are lab numbers from a fast machine with outside servers blocked. They show relative change, not what a visitor on a phone will see.
 
 ### Not done, partly done, or blocked
 
@@ -70,13 +70,33 @@ These are lab numbers from a fast machine with outside servers blocked. They sho
 | Agent | Role | Contribution |
 |---|---|---|
 | Lead engineer (this session) | Investigation, implementation, tests, documentation | Everything above |
-| Independent reviewer (separate agent, report-only, no write access to the code) | Adversarial review and exploratory testing of the cycle-2 changes | See "Independent review" below |
+| Independent reviewer (separate agent, told to report only and edit nothing) | Adversarial review and exploratory testing of the cycle-2 changes | 11 reproduced defects, all fixed (below) |
 
 Two roles were enough for this cycle. More agents would have added coordination cost without changing the result (see `05-agent-organization.md` §5.1).
 
 ### Independent review
 
-_To be completed when the reviewer's report arrives._
+A separate agent with report-only access reviewed and tested the work: 35 tool runs, its own browser scripts, desktop and phone. It found **no crashes, no XSS and no security-policy violations**. It checked every place where text reaches the page, and every URL parameter. It reproduced **11 defects**. All 11 were checked against the code, fixed, and given regression tests:
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| 1 | A time-machine link made after tapping *near* a city didn't follow that city when reopened | Medium | Links use the city's own position |
+| 2 | "Good estimate: ±0 mm per year": the fit's misfit measures agreement with the model, not accuracy | Medium (truthfulness) | Labels now say "model estimate", show misfit as "less than 0.5 mm per year" when tiny, and always note that GPS can differ; methodology rewritten |
+| 3 | Link parameters stayed in the address bar, so reloads reopened the old place or view | Medium | Parameters are removed once read; copy buttons build fresh links |
+| 4 | On phones the zoom row covered part of the globe; the test passed for the wrong reason | Low–medium | Row moved below the globe; the test now checks that it is below the globe and above the credits |
+| 5 | CSV files began with comment lines, which Excel and pandas read as data | Low–medium | Header is now the first line; source and link are columns |
+| 6 | A cut copied in the Plates view reopened in the Earth view with the wrong layers; a cut in a time-machine link was dropped silently | Low | Keeps the view; the time-machine case is reported as an invalid part |
+| 7 | Escape did nothing when a search result had focus; no `aria-selected` | Low | Both fixed |
+| 8 | Some Caribbean countries never matched their regional service | Low | Name aliases added; the "in <country>" text uses the same lookup |
+| 9 | Documentation pointed to a missing file; the 60 km rule omitted two details | Low | Fixed |
+| 10 | The Andes cut names the Altiplano microplate rather than South America | Low (content) | Correct for PB2002; explained on the methodology page |
+| 11 | A cut with nearly opposite ends was accepted (an undefined great circle) | Low | Refused in links and when drawn |
+
+Suspected issues it raised, and what was done:
+- The screen-reader description cost CPU while spinning: now a short fixed sentence while the globe turns.
+- Data pull requests opened by the scheduled job don't trigger CI, because GitHub doesn't run workflows for pull requests opened with the built-in token. This predates cycle 2. The refresh job runs the validator itself before opening the pull request; documented in `docs/data-pipeline.md`.
+
+**Value of the independent review:** 11 real defects that 28 passing tests had missed, including one that made a number look more precise than it is.
 
 ### Costs and risks introduced in cycle 2
 

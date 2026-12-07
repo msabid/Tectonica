@@ -28,14 +28,14 @@
 | F19 unused image | **Deleted** |
 | F39 citable | `CITATION.cff` and `.zenodo.json` added; DOI waits on the repository being public (see `docs/decisions.md` D4) |
 | F42 analytics | **Decided**: keep the no-analytics promise; use Search Console (D2) |
-| F49 tests | **Done** (cycle 2): 28 browser tests (incl. axe accessibility scans), 9 unit tests with fuzzing, 6 validator tests, run in CI |
+| F49 tests | **Done** (cycle 2): 34 browser tests (incl. axe accessibility scans), 9 unit tests with fuzzing, 6 validator tests, run in CI |
 | F52 domain | **Options listed** (D3); recommendation is free `tectonica.pages.dev` |
 | F04, F40 uncertainty and methodology | **Done** (cycle 2): confidence label on every plate speed; `methodology.html` |
 | F12, F41 exports and permalinks | **Done** (cycle 2): links for place, time, cut and layers; SVG and CSV exports (PNG of the globe still open) |
 | F15, F22 open data | **Done** (cycle 2): `data/catalog.json`, checked by the validator |
 | F26, F27 security policy and fonts | **Done** (cycle 2): CSP; fonts self-hosted; no outside requests except USGS |
 | F29, F60 hazard note and agencies | **Done** (cycle 2) |
-| F30, F31 CPU | **Done** (cycle 2): measured 18–24× less CPU |
+| F30, F31 CPU | **Done** (cycle 2): measured 11–24× less CPU |
 | F35 fetch timeout | **Done** (cycle 2) for the live feed |
 | F44, F45 accessibility | **Done** (cycle 2): combobox semantics; text description of the globe |
 | F61, F62 (new) | **Found and fixed** in cycle 2, with regression tests |

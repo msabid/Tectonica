@@ -32,6 +32,8 @@ test('parseLink: time, cut and layers', () => {
   assert.deepEqual(L.parseLink('?a=-90,-22').bad, ['cut']);
   assert.deepEqual(L.parseLink('?a=1,1&b=1,1').bad, ['cut']);
   assert.deepEqual(L.parseLink('?a=1,1,1&b=2,2').bad, ['cut']);
+  assert.deepEqual(L.parseLink('?a=0,0&b=180,0').bad, ['cut'], 'opposite ends have no single great circle');
+  assert.deepEqual(L.parseLink('?v=past&t=100&a=1,1&b=5,5').bad, ['cut'], 'no cuts in the time machine');
   const l = L.parseLink('?l=quakes,bogus,volcanoes');
   assert.deepEqual(l.layers, ['quakes', 'volcanoes']); assert.deepEqual(l.bad, ['l']);
   assert.deepEqual(L.parseLink('?v=<script>').bad, ['v']);
@@ -62,7 +64,7 @@ test('buildLink then parseLink gives back the same state (property, 2000 random 
     const st = { view: L.VIEWS[Math.floor(r() * 3)], z: Math.round(rnd(0.8, 25) * 10) / 10 };
     if (r() < 0.7) st.place = [rnd(-180, 180), rnd(-90, 90)];
     if (st.view === 'past') st.t = Math.floor(rnd(0, 241));
-    if (r() < 0.4) st.cut = [[rnd(-180, 180), rnd(-90, 90)], [rnd(-180, 180), rnd(-90, 90)]];
+    if (r() < 0.4 && st.view !== 'past') { const c = [[rnd(-180, 180), rnd(-90, 90)], [rnd(-180, 180), rnd(-90, 90)]]; if (L.arcDeg(c[0], c[1]) <= 170) st.cut = c; }
     if (r() < 0.6) st.layers = L.LAYERS.filter(() => r() < 0.4);
     const url = L.buildLink(base, st);
     assert.ok(!url.includes('old=1') && !url.includes('#'), url);
@@ -120,6 +122,8 @@ test('agenciesFor: national service first, global services always present, no du
   const us = L.agenciesFor('United States of America');
   assert.equal(us.filter(a => a.url === 'https://earthquake.usgs.gov/').length, 1);
   assert.equal(L.agenciesFor('Türkiye')[0].name, 'AFAD');
+  for (const c of ['St. Kitts and Nevis', 'St. Vin. and Gren.', 'St Vincent and the Grenadines', 'Saint Lucia']) assert.equal(L.agenciesFor(c)[0].name, 'UWI Seismic Research Centre', c);
+  assert.equal(L.national('Nowhere'), null);
   assert.deepEqual(L.agenciesFor(null).map(a => a.name), ['USGS earthquakes', 'EMSC']);
   for (const [c, [, url]] of Object.entries(L.AGENCY)) assert.match(url, /^https?:\/\/[a-z0-9.-]+\//, c);
 });
@@ -132,4 +136,7 @@ test('speedConfidence follows the published rule', () => {
   assert.equal(L.speedConfidence([0, 0, 0, 4, 0.0], 30).level, 'rough');
   assert.equal(L.speedConfidence([0, 0, 0, 500, 20], 10).level, 'rough');
   assert.match(L.speedConfidence([0, 0, 0, 100, 10], 22, mm => (mm / 25.4).toFixed(2) + ' in per year').text, /±0\.39 in per year/);
+  // a near-perfect fit to the model must never read as a precise speed (review finding: "±0 mm per year")
+  const t = L.speedConfidence([0, 0, 0, 301, 0.1], 60).text;
+  assert.doesNotMatch(t, /±0(\.0+)? /); assert.match(t, /less than 0\.5 mm per year/); assert.match(t, /GPS/);
 });

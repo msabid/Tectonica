@@ -113,8 +113,8 @@ body.a11y .dnote{font-size:15px}
 .stage #fx{pointer-events:none}
 .zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:4}
 .zb button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(15,26,43,.72);font-size:20px;cursor:pointer;backdrop-filter:blur(4px)}
-/* zoom buttons sit on the globe's top-right corner; on phones, a row in the bottom-right corner (outside the round globe) */
-@media (max-width:600px){.zb{top:auto;bottom:34px;right:8px;flex-direction:row}.zb button{background:var(--panel)}}
+/* zoom buttons sit on the globe's top-right corner; on phones the globe fills the width, so they form a row just below it */
+@media (max-width:600px){.stage{margin-bottom:56px}.zb{top:calc(100% + 6px);right:0;left:0;justify-content:center;flex-direction:row}.zb button{background:var(--panel)}}
 body.a11y .zb button{width:52px;height:52px}
 .status{position:absolute;left:max(3vw,10px);top:10px;font-size:13px;color:var(--mute);background:rgba(7,13,24,.8);padding:4px 10px;border-radius:10px;max-width:70%;z-index:3}
 .hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:12.5px;color:var(--mute);background:rgba(7,13,24,.8);padding:4px 12px;border-radius:12px;white-space:nowrap;transition:opacity .6s;pointer-events:none}

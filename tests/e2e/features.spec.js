@@ -52,7 +52,7 @@ test('an earthquake card links to its USGS page and the national service', async
 test('a plate speed says how sure it is', async ({ page }) => {
   await page.goto('/'); await ready(page);
   await search(page, 'Madrid');
-  await expect(page.locator('#f1')).toContainText(/(Good|Fair|Rough) estimate/);
+  await expect(page.locator('#f1')).toContainText(/(Model estimate|Approximate model estimate|Rough model estimate), /);
 });
 
 test('the Andes cut names the overriding plate, not the sinking plate twice (F61)', async ({ page }) => {
@@ -82,15 +82,17 @@ test('the cross-section downloads as CSV with provenance, and as a standalone SV
   const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#dlCsv')]);
   const text = fs.readFileSync(await csv.path(), 'utf8').split('\r\n').filter(Boolean);
   expect(csv.suggestedFilename()).toMatch(/^tectonica-cross-section-\d{4}-\d\d-\d\d\.csv$/);
-  expect(text[0]).toMatch(/^# Tectonica cross-section from A/);
-  expect(text.some(l => l.startsWith('# Earthquakes of magnitude 5+') && l.includes('USGS'))).toBe(true);
-  const header = text.findIndex(l => l.startsWith('distance_from_A_km'));
-  expect(text.length - header - 1).toBe(n);
+  // the header is the first line, so spreadsheets and data tools read it as-is; provenance is in the last two columns
+  expect(text[0]).toBe('distance_from_A_km,offset_from_line_km,latitude,longitude,depth_km,magnitude,source,tectonica_link');
+  expect(text.length - 1).toBe(n);
+  expect(text[1]).toContain('USGS ANSS ComCat');
+  expect(text[1]).toMatch(/a=128%2C38|a=128,38/);
   const [svg] = await Promise.all([page.waitForEvent('download'), page.click('#dlSvg')]);
   const s = fs.readFileSync(await svg.path(), 'utf8');
   expect(s.startsWith('<?xml')).toBe(true);
   expect(s).toContain('xmlns="http://www.w3.org/2000/svg"');
   expect(s).toContain('USGS ANSS ComCat');
+  expect(s).toMatch(/<svg[^>]*><rect[^>]*fill="#0f1a2b"/);
 });
 
 test('the earthquake layer downloads as CSV', async ({ page }) => {
@@ -130,8 +132,10 @@ test('on a phone, zoom buttons stay inside the globe area', async ({ browser }) 
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
   await page.goto('/'); await expect(page.locator('#status')).toBeHidden({ timeout: 30000 });
   const zb = await page.locator('#zb').boundingBox(), st = await page.locator('#stage').boundingBox();
-  expect(zb.x).toBeGreaterThanOrEqual(st.x); expect(zb.x + zb.width).toBeLessThanOrEqual(st.x + st.width + 1);
-  expect(zb.y + zb.height).toBeLessThanOrEqual(st.y + st.height + 1);
+  // below the globe, not on it (review finding: the row covered part of the globe), and not over the credits line
+  expect(zb.y).toBeGreaterThanOrEqual(st.y + st.height);
+  const attr = await page.locator('#attr').boundingBox();
+  expect(zb.y + zb.height).toBeLessThanOrEqual(attr.y);
   await page.close();
 });
 
@@ -162,3 +166,56 @@ for (const [name, url] of [['home page', '/'], ['place card', '/?lat=40.417&lon=
     await noCSP(page);
   });
 }
+
+test('a time-machine link made after tapping near a city follows that city', async ({ page }) => {
+  await page.goto('/?lat=35.75&lon=139.80'); await ready(page);
+  await expect(page.locator('#iTitle')).toContainText('Adachi');
+  await page.click('#modeBtn'); await page.click('[data-v="past"]');
+  await expect(page.locator('#pastCity')).toContainText('Following Adachi');
+  await page.click('#copyTime');
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto(link); await ready(page);
+  await expect(page.locator('#pastCity')).toContainText('Following Adachi');
+});
+
+test('after a link opens, the address bar no longer holds its old parameters', async ({ page }) => {
+  await page.goto('/?v=plates&lat=10&lon=10'); await ready(page);
+  await expect(page).toHaveURL(/\/#plates$/);
+  await page.click('#modeBtn'); await page.click('[data-v="earth"]');
+  await page.reload(); await ready(page);
+  await expect(page.locator('#modeLbl')).toHaveText('Earth');
+});
+
+test('a cut copied in the Plates view reopens in the Plates view with its layers', async ({ page }) => {
+  await page.goto('/#plates'); await ready(page);
+  await page.click('[data-pre="japan"]');
+  await expect(page.locator('#sSub')).toContainText('earthquakes plotted', { timeout: 20000 });
+  await page.click('#copyCut');
+  const u = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+  expect(u.searchParams.get('v')).toBe('plates');
+  expect(u.searchParams.get('l')).toContain('arrows');
+});
+
+test('a cut with nearly opposite ends is refused', async ({ page }) => {
+  await page.goto('/?a=0,0&b=180,0'); await ready(page);
+  await expect(page.locator('#banner')).toContainText("wasn't valid");
+  await expect(page.locator('#sliceCard')).toBeHidden();
+});
+
+test('Escape in the search results closes them and returns to the search box', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  await page.fill('#q', 'Lima');
+  await expect(page.locator('#res button').first()).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#res button').first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#q')).toBeFocused();
+  await expect(page.locator('#q')).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('a near-perfect model fit is not shown as a precise speed', async ({ page }) => {
+  await page.goto('/?lat=-20&lon=-100&z=3'); await ready(page); // middle of the Nazca plate
+  await expect(page.locator('#f1')).toContainText('Model estimate');
+  await expect(page.locator('#f1')).not.toContainText('±0 ');
+  await expect(page.locator('#f1')).toContainText('GPS');
+});

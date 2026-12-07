@@ -48,12 +48,12 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 
 <h2 id="speed">Plate speeds and how sure they are</h2>
 <p>"Speed vs the mantle" is how fast the ground moves relative to the deep mantle in the Müller et al. (2019) plate model. For each PB2002 plate, Tectonica fits one rotation (an Euler vector) by least squares to the model's velocities on a 2° grid inside the plate (<code>euler()</code> in <code>tools/build_reference.py</code>). The speed at any point on that plate comes from its rotation.</p>
-<p>Each speed now carries a confidence label, from the fit itself (<code>speedConfidence()</code> in <code>js/lib.js</code>):</p>
+<p>Each speed carries a label saying how it was made (<code>speedConfidence()</code> in <code>js/lib.js</code>). The fit's misfit only says how well one rotation reproduces the model's own velocities. It is <em>not</em> the accuracy of the speed: the model itself can differ from GPS measurements by several millimetres a year.</p>
 <table><tr><th>Label</th><th>Rule</th></tr>
-<tr><td>Good</td><td>At least 30 grid points on the plate, and typical misfit (root-mean-square) no more than a quarter of the speed.</td></tr>
-<tr><td>Fair</td><td>At least 10 points, and misfit no more than 60% of the speed.</td></tr>
-<tr><td>Rough</td><td>Anything else, or no fit at all. Then the speed is read from the nearest point of the model's own grid.</td></tr></table>
-<p>38 of the 52 plates have a fit. The 14 without one are small plates with fewer than 4 grid points: NI, MO, SS, NB, JF, FT, SL, RI, MN, CR, BR, EA, JZ, GP. Several fits use only 4–9 points; their low misfit does not mean they are accurate, which is why the label also requires enough points. These fits are waiting for review by a geoscientist (<a href="docs/data-pipeline.md">data pipeline notes</a>).</p>
+<tr><td>Model estimate</td><td>Rotation fitted to at least 30 model points on the plate, with a misfit no more than a quarter of the speed.</td></tr>
+<tr><td>Approximate model estimate</td><td>At least 10 points, and misfit no more than 60% of the speed.</td></tr>
+<tr><td>Rough model estimate</td><td>Fewer points or a looser fit (the speed still comes from the rotation), or no fit at all (then it is read from the nearest point of the model's own grid).</td></tr></table>
+<p>38 of the 52 plates have a fit. The 14 without one are small plates with fewer than 4 grid points: NI, MO, SS, NB, JF, FT, SL, RI, MN, CR, BR, EA, JZ, GP. Several fits use only 4–9 points. These fits are waiting for review by a geoscientist (<a href="docs/data-pipeline.md">data pipeline notes</a>).</p>
 <p>Real plates also deform near their edges, and GPS measurements at a given place can differ from the model by several millimetres a year.</p>
 
 <h2 id="quakes">Earthquakes</h2>
@@ -70,7 +70,7 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <ul>
 <li>The line from A to B is a great circle, sampled at 240 points. The top panel is ground height along the line, with height exaggerated so it is visible (the factor is shown).</li>
 <li>The bottom panel shows every M5+ earthquake since 2016 within 150 km of the line, placed by its distance along the line and its depth.</li>
-<li>Plate-edge marks are boundary segments within 60 km of the line.</li>
+<li>Plate-edge marks are boundary segments within 60 km of the line, leaving out edges inside wide mountain belts; marks closer together than 8% of the cut's length are merged. Plate names come from PB2002, which includes microplates: the Andes cut, for example, meets the Altiplano microplate at the trench.</li>
 <li>The one-sentence explanation follows simple rules: if the line crosses a trench and at least 4 earthquakes are deeper than 70 km, it describes a sinking plate; otherwise it mentions a ridge, a collision zone, or quiet plate interiors. It is a reading aid, not an interpretation of the geology.</li>
 <li>"Download earthquakes (CSV)" exports the plotted events with their positions, depths and magnitudes, plus a header that records the line, the data period, the source and a link back to the same cut.</li></ul>
 
@@ -94,7 +94,7 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <h2 id="data">Open data, links and citing</h2>
 <ul>
 <li><b>Data files:</b> every file behind the globe is listed in <a href="data/catalog.json">data/catalog.json</a> with its format, source, licence and SHA-256 hash. Each file keeps its source's licence; the Smithsonian volcano data is for non-commercial use only.</li>
-<li><b>Links:</b> the globe's links can hold a view, a place, a zoom, a time and a cross-section, for example <code>?v=past&amp;t=200&amp;lat=40.4&amp;lon=-3.7</code> or <code>?a=-90,-22&amp;b=-58,-20&amp;l=quakes</code>. Parameters: <code>v</code> (earth, plates, past), <code>lat</code>, <code>lon</code>, <code>z</code> (0.8–25), <code>t</code> (0–240 million years ago), <code>a</code> and <code>b</code> (lon,lat of the cut's ends), <code>l</code> (layers switched on). Anything malformed is ignored.</li>
+<li><b>Links:</b> the globe's links can hold a view, a place, a zoom, a time and a cross-section, for example <code>?v=past&amp;t=200&amp;lat=40.4&amp;lon=-3.7</code> or <code>?a=-90,-22&amp;b=-58,-20&amp;l=quakes</code>. Parameters: <code>v</code> (earth, plates, past), <code>lat</code>, <code>lon</code>, <code>z</code> (0.8–25), <code>t</code> (0–240 million years ago), <code>a</code> and <code>b</code> (lon,lat of the cut's ends), <code>l</code> (layers switched on). Anything malformed is ignored, and so is a cut whose ends are nearly opposite each other or a cut in the time machine. Once a link has opened, its parameters are removed from the address bar; use the copy buttons to share what is on screen.</li>
 <li><b>Citing:</b> cite the original data sources, and Tectonica itself using <a href="CITATION.cff">CITATION.cff</a> if you used its processing or pictures.</li></ul>
 
 <h2 id="limits">Known limits</h2>

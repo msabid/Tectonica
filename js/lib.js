@@ -8,6 +8,10 @@
 
   const num = v => (v != null && String(v).trim() !== '' ? Number(v) : NaN);
   const okPoint = (lon, lat) => isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  function arcDeg(a, b) {
+    const r = Math.PI / 180, s = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2;
+    return 2 * Math.asin(Math.min(1, Math.sqrt(s))) / r;
+  }
   function pointParam(v) {
     if (v == null) return null;
     const m = String(v).split(',');
@@ -31,7 +35,9 @@
     if (q.has('t')) { const t = num(q.get('t')); if (isFinite(t) && t >= 0 && t <= 240) out.t = Math.round(t); else out.bad.push('t'); }
     if (q.has('a') || q.has('b')) {
       const a = pointParam(q.get('a')), b = pointParam(q.get('b'));
-      if (a && b && (a[0] !== b[0] || a[1] !== b[1])) out.cut = [a, b]; else out.bad.push('cut');
+      // the two ends must differ, must not be (nearly) opposite each other (the great circle would be undefined),
+      // and a cut belongs to the Earth or Plates view, not the time machine
+      if (a && b && (a[0] !== b[0] || a[1] !== b[1]) && arcDeg(a, b) <= 170 && out.view !== 'past') out.cut = [a, b]; else out.bad.push('cut');
     }
     if (q.has('l')) {
       const names = String(q.get('l')).split(',').map(s => s.trim()).filter(Boolean);
@@ -69,7 +75,7 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  /* Official national earthquake and volcano services, checked 2026-12-07 (see docs/methodology). Where a country is not
+  /* Official national earthquake and volcano services, checked 2026-12-07 (see methodology.html). Where a country is not
    * listed, the global services are shown. These are links only: Tectonica does not repeat their alerts. */
   const GLOBAL = [['USGS earthquakes', 'https://earthquake.usgs.gov/'], ['EMSC', 'https://www.emsc-csem.org/']];
   const AGENCY = {
@@ -102,26 +108,32 @@
     'United States': ['USGS', 'https://earthquake.usgs.gov/']
   };
   const UWI = ['UWI Seismic Research Centre', 'https://uwiseismic.com/'];
-  ['Trinidad and Tobago', 'Barbados', 'Grenada', 'Saint Lucia', 'Dominica', 'Saint Vincent and the Grenadines', 'St Vincent and the Grenadines', 'Antigua and Barbuda', 'Saint Kitts and Nevis', 'Montserrat'].forEach(c => { AGENCY[c] = UWI; });
-  const ALIAS = { 'United States of America': 'United States', 'Türkiye': 'Turkey', 'Republic of Korea': 'South Korea', 'Korea, Republic of': 'South Korea' };
+  ['Trinidad and Tobago', 'Barbados', 'Grenada', 'Saint Lucia', 'Dominica', 'Saint Vincent and the Grenadines', 'Antigua and Barbuda', 'Saint Kitts and Nevis', 'Montserrat'].forEach(c => { AGENCY[c] = UWI; });
+  const ALIAS = { 'United States of America': 'United States', 'Türkiye': 'Turkey', 'Republic of Korea': 'South Korea', 'Korea, Republic of': 'South Korea',
+    'St. Kitts and Nevis': 'Saint Kitts and Nevis', 'St Kitts and Nevis': 'Saint Kitts and Nevis', 'St. Lucia': 'Saint Lucia', 'St Lucia': 'Saint Lucia',
+    'St. Vin. and Gren.': 'Saint Vincent and the Grenadines', 'St Vincent and the Grenadines': 'Saint Vincent and the Grenadines', 'Antigua and Barb.': 'Antigua and Barbuda', 'Trinidad and Tobago': 'Trinidad and Tobago' };
+  const national = country => AGENCY[ALIAS[country] || country] || null;
   function agenciesFor(country) {
-    const a = AGENCY[ALIAS[country] || country];
+    const a = national(country);
     const list = a ? [a] : [];
     for (const g of GLOBAL) if (!list.some(x => x[1] === g[1])) list.push(g);
     return list.map(([name, url]) => ({ name, url }));
   }
 
-  /* How sure is a plate speed? From the per-plate rotation fit stored in data/euler.json: [wx, wy, wz, samples, rms]. */
+  /* What kind of estimate is a plate speed? From the per-plate rotation fit in data/euler.json: [wx, wy, wz, samples, rms].
+   * The misfit only says how well one rotation reproduces the model's own velocities; it is NOT the accuracy of the speed
+   * (the model itself can differ from GPS measurements by several mm per year). So the text reports how the number was made. */
   function speedConfidence(fit, speedMm, fmt) {
     fmt = fmt || (mm => mm + ' mm per year');
-    if (!fit) return { level: 'rough', text: 'Rough estimate: no fitted rotation for this plate, so it is read from the nearest model grid point.' };
+    if (!fit) return { level: 'rough', text: 'Rough model estimate: this plate has no fitted rotation, so the speed is read from the nearest model grid point.' };
     const n = fit[3], rms = fit[4];
     const rel = speedMm > 0 ? rms / speedMm : Infinity;
     const level = n >= 30 && rel <= 0.25 ? 'good' : n >= 10 && rel <= 0.6 ? 'fair' : 'rough';
-    const word = { good: 'Good', fair: 'Fair', rough: 'Rough' }[level];
-    return { level, text: `${word} estimate: ±${fmt(rms)} (rotation fitted to ${n} model points).` };
+    const how = level === 'rough' && n < 10 ? `from a rotation fitted to only ${n} model points` : `from a rotation fitted to ${n} model points, matching them within ${rms < 0.5 ? 'less than ' + fmt(0.5) : '±' + fmt(rms)}`;
+    const word = { good: 'Model estimate', fair: 'Approximate model estimate', rough: 'Rough model estimate' }[level];
+    return { level, text: `${word}, ${how}. Measured GPS speeds can differ by a few mm per year.` };
   }
 
-  const L = { VIEWS, LAYERS, MAXK, parseLink, buildLink, csvCell, toCSV, agenciesFor, AGENCY, speedConfidence };
+  const L = { VIEWS, LAYERS, MAXK, arcDeg, parseLink, buildLink, csvCell, toCSV, agenciesFor, national, AGENCY, speedConfidence };
   if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.TecLib = L;
 })(typeof self !== 'undefined' ? self : this);

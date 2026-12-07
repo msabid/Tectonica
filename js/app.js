@@ -175,7 +175,7 @@ function fxFrame(){fxRAF=0;fctx.clearRect(0,0,W,H);
   if(sa){const [x,y]=proj(S.sliceA),ph=anim?(now/900)%1:.25;fctx.beginPath();fctx.arc(x,y,10+ph*14,0,7);fctx.strokeStyle=`rgba(255,122,61,${1-ph})`;fctx.lineWidth=2;fctx.stroke();}
   if(anim&&stageVisible&&!document.hidden){clearTimeout(fxT);fxT=setTimeout(()=>{fxT=0;fxKick();},33);}}
 /* Text alternative for the canvas (read by screen readers with the globe's label), updated after the view settles. */
-let dvT=0;function describeView(){if(dvT)return;dvT=setTimeout(()=>{dvT=0;const c=center(),cn=S.view!=='past'?countryAt(c):null,on=CHIPS[S.view].filter(([k])=>S.layers[k]).map(([,n])=>n.toLowerCase());
+let dvT=0;function describeView(){if(dvT)return;dvT=setTimeout(()=>{dvT=0;if(S.spin){$('srView').textContent=`${NAMES[S.view]} view. The globe is turning slowly; pause it with the pause button to explore.`;return;}const c=center(),cn=S.view!=='past'?countryAt(c):null,on=CHIPS[S.view].filter(([k])=>S.layers[k]).map(([,n])=>n.toLowerCase());
   let t=`${NAMES[S.view]} view, centred on ${coordStr(c)}${cn?' ('+cn+')':''}, zoom ${S.k.toFixed(1)}.`;
   if(S.view==='past')t+=` Showing ${Math.round(S.t)?Math.round(S.t)+' million years ago':'today'}.`;
   if(on.length)t+=` Layers on: ${on.join(', ')}.`;
@@ -265,7 +265,7 @@ async function inspect(p,city,title){
 }
 function countryAt(p){if(D.c50){const f=D.c50.features.find(f=>d3.geoContains(f,p));if(f&&f.properties.name)return SHORT[f.properties.name]||f.properties.name;}const nc=nearestCity(p,400);return nc?nc.c[1]:null;}
 function officialLinks(p,extra,lead){const c=countryAt(p),L=(extra||[]).concat(TecLib.agenciesFor(c));
-  return`<p class="note official"><b>Not a warning service.</b> ${lead||'Locations and magnitudes can be revised.'} For official information${c&&TecLib.AGENCY[c]?' in '+esc(c):''}: ${L.map(a=>`<a href="${esc(a.url)}" rel="noopener" target="_blank">${esc(a.name)}</a>`).join(' · ')}.</p>`;}
+  return`<p class="note official"><b>Not a warning service.</b> ${lead||'Locations and magnitudes can be revised.'} For official information${c&&TecLib.national(c)?' in '+esc(c):''}: ${L.map(a=>`<a href="${esc(a.url)}" rel="noopener" target="_blank">${esc(a.name)}</a>`).join(' · ')}.</p>`;}
 function showQuake(q){S.sel={kind:'quake',q,p:[q[0],q[1]],name:'M'+q[3].toFixed(1)};$('iClose').hidden=false;$('iActs').hidden=false;draw();
   $('iTitle').textContent=`Magnitude ${q[3].toFixed(1)} earthquake`;$('iSub').textContent=`${q[5]||coordStr([q[0],q[1]])} · ${new Date(q[4]).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}`;
   $('iFacts').innerHTML=`<div class="fact"><b>${esc(fDist(q[2]))} deep</b><span>${q[2]<70?'shallow: inside the plate or at its edge':q[2]<300?'intermediate: inside a sinking plate':'deep: far down a sinking plate'}</span></div><div class="fact"><b>${esc(coordStr([q[0],q[1]]))}</b><span>Source: USGS${D.qLive?'':' (saved copy)'}</span></div>`;$('iOff').innerHTML=officialLinks([q[0],q[1]],q[6]&&/^https:\/\/earthquake\.usgs\.gov\//.test(q[6])?[{name:'USGS page for this earthquake',url:q[6]}]:[]);}
@@ -278,8 +278,10 @@ function showVolcano(o){S.sel={kind:'volcano',o,p:[o[5],o[6]],name:o[0]};$('iClo
 function onLayers(){return TecLib.LAYERS.filter(k=>S.layers[k]&&CHIPS[S.view].some(([c])=>c===k));}
 function shareLink(what){const st={view:S.view,layers:onLayers(),z:S.k};
   if(what==='place'&&S.sel)st.place=S.sel.p;
-  if(what==='cut'&&S.slice){st.view='earth';st.cut=S.slice;st.layers=st.layers.length?st.layers:null;}
-  if(what==='time'){st.view='past';st.t=S.t;st.layers=null;if(S.sel&&S.sel.city)st.place=S.sel.p;}
+  if(what==='place'&&S.sel&&S.sel.city)st.place=[S.sel.city[2],S.sel.city[3]];
+  if(what==='cut'&&S.slice){st.view=S.view==='past'?'earth':S.view;st.cut=S.slice;}
+  /* follow the city itself, not the tapped point near it, so the link reopens the same city */
+  if(what==='time'){st.view='past';st.t=S.t;st.layers=null;if(S.sel&&S.sel.city)st.place=[S.sel.city[2],S.sel.city[3]];}
   return TecLib.buildLink(location.href,st);}
 async function copyText(u,okMsg){try{await navigator.clipboard.writeText(u);banner(okMsg||'Link copied.','OK',null,3000);}catch(e){banner('Copying was blocked here. The link: '+u,'OK');}}
 $('copyLink').onclick=()=>{if(S.sel)copyText(shareLink('place'));};
@@ -294,7 +296,7 @@ $('sliceBtn').onclick=()=>{if(S.sliceMode)return cancelSlice();if(S.view==='past
   stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});banner('Step 1 of 2: tap where the cut starts.','Cancel',cancelSlice);draw();};
 document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{if(S.view==='past')setView('earth',true);const [a,c]=PRESETS[b.dataset.pre];setSlice(a,c);flyTo(d3.geoInterpolate(a,c)(.5),2.2);});
 async function setSlice(a,b,how){S.sliceMode=false;S.sliceA=null;$('sliceBtn').textContent='Draw your own';$('sliceBtn').classList.remove('acc');
-  const len=d3.geoDistance(a,b)*R_KM;if(len<50){if(how==='drag'){draw();return;}S.sliceMode=true;S.sliceA=a;pulse();banner('Point B is too close to A. Tap somewhere farther away.','Cancel',cancelSlice);return;}
+  const len=d3.geoDistance(a,b)*R_KM;if(len>18900){S.slice=null;banner('That cut is too long: its ends are almost opposite each other on the globe. Pick ends closer together.','OK');draw();return;}if(len<50){if(how==='drag'){draw();return;}S.sliceMode=true;S.sliceA=a;pulse();banner('Point B is too close to A. Tap somewhere farther away.','Cancel',cancelSlice);return;}
   if(how==='own')banner('Cut drawn from A to B. Working out what is underneath…','OK');
   S.slice=[a,b];draw();$('sliceCard').hidden=false;$('sTitle').textContent='Cross-section, '+fDist(len)+' long';$('sSub').textContent='Working it out…';
   let cat;try{[cat]=await Promise.all([needM5(),needElev()]);}catch(e){$('sSub').textContent="Couldn't load the data for this cut.";return;}
@@ -340,16 +342,18 @@ function drawSlice(){const sd=D.sliceData;if(!sd)return;const box=$('sFig'),w=bo
 new ResizeObserver(()=>drawSlice()).observe($('sFig'));
 function download(name,type,text){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
 const stamp=()=>new Date().toISOString().slice(0,10);
-$('dlSvg').onclick=()=>{const svg=$('sFig').querySelector('svg');if(!svg)return;const c=svg.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',svg.viewBox.baseVal.width);c.setAttribute('style','background:#0f1a2b;font-family:Inter,Arial,sans-serif');
+$('dlSvg').onclick=()=>{const svg=$('sFig').querySelector('svg');if(!svg)return;const c=svg.cloneNode(true),vb=svg.viewBox.baseVal;c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',vb.width);c.setAttribute('font-family','Inter, Arial, sans-serif');
+  /* a real background shape, so the light text stays readable in editors that ignore CSS */
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('width',vb.width);bg.setAttribute('height',vb.height);bg.setAttribute('fill','#0f1a2b');c.insertBefore(bg,c.firstChild);
   download(`tectonica-cross-section-${stamp()}.svg`,'image/svg+xml','<?xml version="1.0" encoding="UTF-8"?>\n'+c.outerHTML);};
 $('dlCsv').onclick=()=>{const sd=D.sliceData;if(!sd)return;const k=mi()?0.621371:1,u=mi()?'mi':'km';
-  const rows=sd.qs.slice().sort((x,y)=>x[0]-y[0]).map(q=>[+(q[0]*k).toFixed(1),+(q[5]*k).toFixed(1),q[4],q[3],+(q[1]*k).toFixed(1),q[2]]);
-  download(`tectonica-cross-section-${stamp()}.csv`,'text/csv',TecLib.toCSV([`distance_from_A_${u}`,`offset_from_line_${u}`,'latitude','longitude',`depth_${u}`,'magnitude'],rows,
-    [`Tectonica cross-section from A ${coordStr(sd.a)} (${sd.a[1].toFixed(3)}, ${sd.a[0].toFixed(3)}) to B ${coordStr(sd.b)} (${sd.b[1].toFixed(3)}, ${sd.b[0].toFixed(3)}), ${fDist(sd.len)} long`,
-     `Earthquakes of magnitude 5+ within 150 km of the line, ${sd.from} to ${String(sd.to).slice(0,10)}. Source: USGS ANSS Comprehensive Catalog (public domain).`,
-     `Downloaded ${new Date().toISOString()} from ${shareLink('cut')}`]));};
-$('dlQuakes').onclick=()=>{if(!D.quakes)return;const rows=D.quakes.slice().sort((x,y)=>y[4]-x[4]).map(q=>[new Date(q[4]).toISOString(),q[1],q[0],q[2],q[3],q[5]||'',q[6]||'']);
-  download(`tectonica-earthquakes-${stamp()}.csv`,'text/csv',TecLib.toCSV(['time_utc','latitude','longitude','depth_km','magnitude','place','usgs_page'],rows,[D.qNote||'Earthquakes from USGS','Source: USGS (public domain). Locations and magnitudes can be revised by USGS after the fact.',`Downloaded ${new Date().toISOString()}`]));};
+  /* header first so spreadsheets and data tools read it directly; provenance goes in the last two columns */
+  const src=`USGS ANSS ComCat, magnitude 5+, ${sd.from} to ${String(sd.to).slice(0,10)}, within ${fDist(150)} of the line; downloaded ${new Date().toISOString().slice(0,10)}`,link=shareLink('cut');
+  const rows=sd.qs.slice().sort((x,y)=>x[0]-y[0]).map(q=>[+(q[0]*k).toFixed(1),+(q[5]*k).toFixed(1),q[4],q[3],+(q[1]*k).toFixed(1),q[2],src,link]);
+  download(`tectonica-cross-section-${stamp()}.csv`,'text/csv',TecLib.toCSV([`distance_from_A_${u}`,`offset_from_line_${u}`,'latitude','longitude',`depth_${u}`,'magnitude','source','tectonica_link'],rows));};
+$('dlQuakes').onclick=()=>{if(!D.quakes)return;/* USGS, public domain; locations and magnitudes can be revised after the fact */
+  const rows=D.quakes.slice().sort((x,y)=>y[4]-x[4]).map(q=>[new Date(q[4]).toISOString(),q[1],q[0],q[2],q[3],q[5]||'',q[6]||'']);
+  download(`tectonica-earthquakes-${stamp()}.csv`,'text/csv',TecLib.toCSV(['time_utc','latitude','longitude','depth_km','magnitude','place','usgs_page'],rows));};
 
 /* ---------- time machine ---------- */
 function needPaleo(t){return need('pb'+t,`data/paleo/b${t}.json`,null,'ancient plate edges');}
@@ -463,10 +467,11 @@ $('q').addEventListener('input',e=>{const raw=e.target.value.trim(),s=norm(raw);
   searchIdx();if(D.sidx){for(const it of D.sidx){let sc=0;if(it.k===s||it.k2===s)sc=4;else if(it.k.startsWith(s)||(it.k2&&it.k2.startsWith(s)))sc=3;else if(s.length>3&&(it.k.includes(' '+s)||it.k.includes(s)))sc=2;else if(s.length>3&&(lev1(it.k,s)||(it.k.length>s.length&&lev1(it.k.slice(0,s.length),s))))sc=1;
       if(sc)hits.push({...it,score:sc*1e10+Math.log10(1+it.w)*1e8});}}
   hits.sort((a,b)=>b.score-a.score);hits=hits.slice(0,8);
-  res.innerHTML=hits.length?hits.map((h,i)=>`<button role="option" data-i="${i}"><span>${esc(h.n)}</span><small>${esc(h.sub)}</small></button>`).join(''):`<div style="padding:12px 14px;color:var(--mute)">${D.cities?'No matches. Try another spelling, or type coordinates like 43.7, -79.4':'Still loading places…'}</div>`;showRes(true,hits.length);
+  res.innerHTML=hits.length?hits.map((h,i)=>`<button role="option" aria-selected="false" data-i="${i}"><span>${esc(h.n)}</span><small>${esc(h.sub)}</small></button>`).join(''):`<div style="padding:12px 14px;color:var(--mute)">${D.cities?'No matches. Try another spelling, or type coordinates like 43.7, -79.4':'Still loading places…'}</div>`;showRes(true,hits.length);
   res.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(hits[+b.dataset.i]));});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&hits[0]){e.preventDefault();pick(hits[0]);}if(e.key==='Escape')showRes(false);if(e.key==='ArrowDown'){const f=res.querySelector('button');if(f){e.preventDefault();f.focus();}}});
-res.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&e.target.nextElementSibling){e.preventDefault();e.target.nextElementSibling.focus();}if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||$('q')).focus();}});
+res.addEventListener('focusin',e=>{res.querySelectorAll('[role=option]').forEach(b=>b.setAttribute('aria-selected',b===e.target));});
+res.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();showRes(false);$('q').focus();return;}if(e.key==='ArrowDown'&&e.target.nextElementSibling){e.preventDefault();e.target.nextElementSibling.focus();}if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||$('q')).focus();}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))showRes(false);});
 function pick(h){showRes(false);$('q').value=h.n;$('q').blur();if(S.view==='past')setView('earth',true);flyTo(h.p,h.z);inspect(h.p,h.t==='city'?h.c:null,h.t==='city'?null:h.n+(h.t==='state'?', '+h.sub.replace('Province or state, ',''):''));$('info').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}
 
@@ -476,6 +481,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
 if(S.a11y){document.body.classList.add('a11y');$('a11yBtn').setAttribute('aria-pressed','true');setSpin(false);}
 $('uKm').setAttribute('aria-pressed',S.units==='km');$('uMi').setAttribute('aria-pressed',S.units==='mi');
 const LINK=TecLib.parseLink(location.search),h0=location.hash.slice(1);
+/* the link has been read: take its parameters out of the address bar, so later reloads and copies reflect what is on screen
+   (the copy buttons build fresh links from the current state) */
+if(location.search)history.replaceState(null,'',location.pathname+(LINK.view?'#'+LINK.view:location.hash));
 if(LINK.layers){for(const k of TecLib.LAYERS)S.layers[k]=LINK.layers.includes(k);}
 if(LINK.t!=null)S.t=LINK.t;
 setView(LINK.view||(CHIPS[h0]?h0:'earth'));

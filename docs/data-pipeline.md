@@ -14,7 +14,9 @@ This page records where each file comes from, how it is refreshed, and **how clo
 | Everything else (plates, borders, cities, elevation, seafloor age, time machine) | Published scientific models and reference maps | These change on a scale of years. Rebuild with `tools/build_reference.py` when a source publishes a new version. |
 
 ### The refresh pull request
-`.github/workflows/refresh-data.yml` runs every 3 hours. It fetches, runs `tools/validate.py --fresh` (structure, ranges, freshness, and a check that no file has suddenly lost records compared with `main`), then opens **one** pull request called "Data refresh", or updates the existing one. Nothing reaches the live site until the owner merges it.
+`.github/workflows/refresh-data.yml` runs every 3 hours. It fetches, regenerates `data/catalog.json`, runs `tools/validate.py --fresh` (structure, ranges, freshness, and a check that no file has suddenly lost records compared with `main`), then opens **one** pull request called "Data refresh", or updates the existing one. Nothing reaches the live site until the owner merges it.
+
+**CI does not run on this pull request.** GitHub doesn't start workflows for pull requests opened with the built-in `GITHUB_TOKEN`, to prevent loops. The refresh job validates the data itself before opening the pull request, so that is the check to rely on. To also run the browser tests on a data pull request, start the CI workflow by hand (*Actions → CI → Run workflow*, branch `data-refresh`), or open the pull request with a personal access token stored as a repository secret. That token is a credential to manage, so it is not set up by default.
 
 One-time setup by the owner: *Settings → Actions → General → Workflow permissions →* tick **"Allow GitHub Actions to create and approve pull requests"**. Scheduled workflows run only from the default branch, so this starts once this work is merged into `main`.
 

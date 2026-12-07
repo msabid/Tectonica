@@ -343,4 +343,4 @@ Found while testing the cycle-2 work in a browser. Both were present in commit 2
 - Solution: the buttons now sit inside the globe's frame (top right on desktop, a row in the bottom-right corner on phones).
 - Score: R1 U4 S1 P1 C1 K5 F5 = 48. Tests: "zoom buttons sit on the globe" and "on a phone, zoom buttons stay inside the globe area".
 
-**F30 and F31 confirmed by measurement**: the erupting-volcano pulse and the spin loop kept the main thread about 100% busy (5,001 and 5,003 ms of CPU per 5 s; `docs/bench/before-209d0a1.json`). Fixed in cycle 2 with an overlay canvas and an off-screen pause: 278 and 208 ms (`docs/bench/after-cycle2.json`).
+**F30 and F31 confirmed by measurement**: the erupting-volcano pulse and the spin loop kept the main thread about 100% busy (5,001 and 5,003 ms of CPU per 5 s; `docs/bench/before-209d0a1.json`). Fixed in cycle 2 with an overlay canvas and an off-screen pause: 278–457 and 208–344 ms across 9 runs (`docs/bench/after-cycle2.json`).
