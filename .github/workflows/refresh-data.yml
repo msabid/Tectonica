@@ -1,13 +1,14 @@
-# Every 3 hours: fetch the latest earthquakes and eruptions, validate them, and open
-# (or update) ONE pull request named "Data refresh". Nothing reaches the live site
-# until the owner merges that pull request.
+# Every 3 hours: fetch the latest earthquakes and eruptions, rebuild the pages from them,
+# validate everything, and publish straight to main only if every check passes (owner's
+# decision, 7 Dec 2026). If any check fails, nothing is published and the run shows as
+# failed: the site keeps the last good copy and the next run tries again.
 #
 # Live earthquakes on the globe don't wait for this: the page reads the USGS feed
 # directly every 5 minutes. This job keeps the saved copies (offline fallback, the
 # M5+ record since 2016, and the Smithsonian eruption list) current.
 #
-# One-time setup: Settings > Actions > General > Workflow permissions >
-# tick "Allow GitHub Actions to create and approve pull requests".
+# Pushes made with the built-in token don't start other workflows, so this job runs the
+# checks itself and then asks GitHub Pages to rebuild the site.
 name: Refresh data
 on:
   schedule:
@@ -15,7 +16,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
-  pull-requests: write
+  pages: write
 concurrency:
   group: refresh-data
   cancel-in-progress: false
@@ -38,21 +39,28 @@ jobs:
         run: python3 tools/catalog.py
       - name: Validate (structure, ranges, freshness, no sudden drops vs main)
         run: python3 tools/validate.py --fresh --against HEAD
-      - name: Open or update the data pull request
+      - name: Publish to main (only reached when every check above passed)
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if git diff --quiet -- data/ plates/ today/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml; then echo "No data changes."; exit 0; fi
+          set -euo pipefail
+          paths="data/ plates/ today/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml"
+          if git diff --quiet -- $paths; then echo "No data changes."; exit 0; fi
           summary=$(python3 tools/validate.py --against none | head -1)
           git config user.name "tectonica-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B data-refresh
-          git add data/ plates/ today/ earthquakes-today/ volcanoes-erupting-now/ learn/ sitemap.xml
+          git add $paths
           git commit -m "Data refresh $(date -u +%Y-%m-%dT%H:%MZ)" -m "$summary"
-          git push --force origin data-refresh
-          body=$(printf 'Automatic refresh from USGS and the Smithsonian Global Volcanism Program.\n\n%s\n\nValidated by `tools/validate.py --fresh`. Merge to publish. This pull request is updated in place every 3 hours until merged.' "$summary")
-          if [ -z "$(gh pr list --head data-refresh --state open --json number --jq '.[].number')" ]; then
-            gh pr create --head data-refresh --base "${{ github.event.repository.default_branch }}" --title "Data refresh" --body "$body"
-          else
-            gh pr edit data-refresh --body "$body"
-          fi
+          # main may have moved while this ran: replay on top of it, rebuild and check again before pushing
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then pushed=1; break; fi
+            git fetch origin "$BRANCH"
+            git rebase "origin/$BRANCH" || { git rebase --abort; echo "::error::Could not replay the data on the latest main; the next run will retry."; exit 1; }
+            node tools/build_pages.js && python3 tools/catalog.py
+            git add $paths && git commit --amend --no-edit
+            python3 tools/validate.py --fresh --against "origin/$BRANCH"
+          done
+          [ "$pushed" = 1 ] || { echo "::error::Push failed three times; the next run will retry."; exit 1; }
+          if gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null; then echo "Asked GitHub Pages to rebuild."; else echo "::warning::Could not ask Pages to rebuild; it will pick up the change on the next push."; fi

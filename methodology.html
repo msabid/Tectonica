@@ -106,7 +106,7 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <tr><td>US volcano alert levels</td><td>Live from USGS HANS, re-checked every 15 minutes</td></tr>
 <tr><td>Weather on a tapped place</td><td>Live from Open-Meteo when you tap; kept 10 minutes</td></tr>
 <tr><td>Plate, earthquake and volcano pages</td><td>Rebuilt with the data every 3 hours; the earthquake and volcano pages also update live while open</td></tr>
-<tr><td>Earthquake record, eruption list, volcano list</td><td>Fetched every 3 hours by a scheduled job, checked by <code>tools/validate.py</code>, and published when the owner approves the pull request</td></tr>
+<tr><td>Earthquake record, eruption list, volcano list</td><td>Fetched every 3 hours by a scheduled job, checked by <code>tools/validate.py</code>, and published automatically only if every check passes</td></tr>
 <tr><td>Plates, borders, cities, elevation, seafloor age, time machine</td><td>Reference data, rebuilt from source with <code>tools/build_reference.py</code>; how closely each file is reproduced is recorded in <code>docs/data-pipeline.md</code></td></tr></table>
 <p>Each file's size, hash and last update are listed in <a href="data/catalog.json">data/catalog.json</a>.</p>
 

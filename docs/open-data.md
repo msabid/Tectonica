@@ -12,7 +12,7 @@ curl -s https://msabid.github.io/Tectonica/data/catalog.json | python3 -c "impor
 
 - **Licences stay with the source.** USGS data is public domain; Natural Earth is public domain; GeoNames and SRTM15+ are CC BY 4.0; the Müller et al. (2019) model data is CC BY 3.0; the PB2002 conversion is ODC-By 1.0. **The Smithsonian volcano files (`volcanoes.json`, `erupting.json`) are for non-commercial educational use only.**
 - **Cite the original sources** (the catalogue gives DOIs), and Tectonica (`CITATION.cff`) if you used its processing.
-- **Freshness:** `quakes_month.json`, `quakes_m5.json` and `erupting.json` are refreshed every 3 hours through a reviewed pull request; the `updated` field says when. For the very latest earthquakes, use the [USGS feeds](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) directly.
+- **Freshness:** `quakes_month.json`, `quakes_m5.json` and `erupting.json` are refreshed every 3 hours by a scheduled job that publishes only data that passes every check; the `updated` field says when. For the very latest earthquakes, use the [USGS feeds](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php) directly.
 - **Compact formats:** several files store numbers compactly (base64 integers in 0.01° steps, single-character grid codes) to keep the page fast. The `description` of each file explains its layout, and `js/app.js` shows how the site decodes it.
 
 ## Links into the globe

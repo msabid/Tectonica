@@ -17,7 +17,7 @@ Tectonica is a free, non-commercial educational website: a 3D globe you can spin
 
 ## How current is the data?
 - **Earthquakes** come live from the USGS, re-checked every 5 minutes while the page is open.
-- **Eruptions, volcanoes and the big-earthquake record** are refreshed every 3 hours by a scheduled job that opens a "Data refresh" pull request for review. The site shows each list's date and stops calling eruptions current if its list is more than 21 days old.
+- **Eruptions, volcanoes and the big-earthquake record** are refreshed every 3 hours by a scheduled job that validates them and publishes only if every check passes. The site shows each list's date and stops calling eruptions current if its list is more than 21 days old.
 - **Plates, maps and the time machine** come from published scientific models and can be rebuilt from source.
 
 Details: [`docs/data-pipeline.md`](docs/data-pipeline.md). All data files are listed, with licences and hashes, in [`data/catalog.json`](data/catalog.json); see [`docs/open-data.md`](docs/open-data.md).
