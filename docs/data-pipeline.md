@@ -37,7 +37,7 @@ Cost: GitHub Actions is free and unlimited for public repositories. For a privat
 | `plategrid.json` | Built from `plates.json` | 28,555 of 28,560 cells identical |
 | `admin1.json` | Natural Earth 10m admin-1 lines, mapshaper 5.25% | 44,055 of 44,086 arcs identical |
 | `cities.json` | GeoNames cities15000 | All existing rows identical; GeoNames has added cities since, so the rebuild has a few more |
-| `paleo/cities.json` | Cities reconstructed by the GPlates Web Service | CITY_RESULT |
+| `paleo/cities.json` | Cities reconstructed by the GPlates Web Service | Identical: all 15,218 existing cities, all 25 frames (0–240 Ma), to the stored 0.01° precision; the rebuild adds 2 new GeoNames cities |
 | `paleo/coast.json` | 525 present-day coastline polygons (fixed input, see below) moved with GPlates | 98.4% agreement on which coastlines exist at each time; 94.6% of shapes within 0.02°, 97.6% within 1° |
 | `paleo/b*.json` (25 files) | GPlates Web Service plate boundaries, mapshaper 27 km | Same features in the same order for all 25 times; the line simplification differs (the original setting wasn't recorded; vertices agree to within 0.02°) |
 | `elev.json` | SRTM15+ v2.7 at 6 arc-minutes (GMT earth_relief, EarthByte mirror) | Close, not identical: median difference 25 m. The original used a different release of the same dataset. |
