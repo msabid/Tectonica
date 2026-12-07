@@ -17,7 +17,7 @@ There is no backend, database, authentication, AI/ML, agent, CI, test, package m
 
 ## 1.2 What the product is
 
-Tectonica is a **free, non-commercial educational single-page website**: an interactive 3D globe (D3 orthographic projection on a 2D canvas) showing plate tectonics. It is hosted on GitHub Pages at `msabid.github.io/tectonica` (from `index.html:11`, `robots.txt`). It has two commits; v2 is about one day old.
+Tectonica is a **free, non-commercial educational single-page website**: an interactive 3D globe (D3 orthographic projection on a 2D canvas) showing plate tectonics. It is hosted on GitHub Pages at `msabid.github.io/Tectonica` (from `index.html:11`, `robots.txt`). It has two commits; v2 is about one day old.
 
 Features (verified in code):
 - **Earth view**: countries (two levels of detail), provinces at zoom ≥ 2.5, about 15,200 cities, day/night terminator from a solar-position formula (`index.html:347`).

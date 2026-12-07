@@ -1,12 +1,12 @@
 {
  "name": "Tectonica open data",
  "description": "Data files behind the Tectonica globe. Each file keeps the licence of its source; cite the sources listed. Formats are described per file; see also docs/open-data.md.",
- "site": "https://msabid.github.io/tectonica/",
+ "site": "https://msabid.github.io/Tectonica/",
  "how_to_cite": "Cite the original sources listed for each file, and Tectonica (see CITATION.cff) if you used its processing.",
  "files": [
   {
    "path": "data/admin1.json",
-   "url": "https://msabid.github.io/tectonica/data/admin1.json",
+   "url": "https://msabid.github.io/Tectonica/data/admin1.json",
    "title": "Province and state borders",
    "description": "TopoJSON, object adm1l (lines).",
    "bytes": 1859507,
@@ -21,7 +21,7 @@
   },
   {
    "path": "data/admin1_points.json",
-   "url": "https://msabid.github.io/tectonica/data/admin1_points.json",
+   "url": "https://msabid.github.io/Tectonica/data/admin1_points.json",
    "title": "Province and state names",
    "description": "[[name, country, lon, lat]] for search.",
    "bytes": 474933,
@@ -36,7 +36,7 @@
   },
   {
    "path": "data/age.json",
-   "url": "https://msabid.github.io/tectonica/data/age.json",
+   "url": "https://msabid.github.io/Tectonica/data/age.json",
    "title": "Seafloor age",
    "description": "Grid: {w, h, x0, y0, step, b64: uint8 million years, 255 = no data}.",
    "bytes": 962472,
@@ -52,7 +52,7 @@
   },
   {
    "path": "data/boundaries.json",
-   "url": "https://msabid.github.io/tectonica/data/boundaries.json",
+   "url": "https://msabid.github.io/Tectonica/data/boundaries.json",
    "title": "Plate boundaries",
    "description": "[[class, plate pair, relative speed mm/yr, [[lon, lat], ...], inside orogen 0/1]]; classes as in PB2002 (SUB, OSR, OTF, CCB, CRB, CTF, OCB).",
    "bytes": 155944,
@@ -68,7 +68,7 @@
   },
   {
    "path": "data/cities.json",
-   "url": "https://msabid.github.io/tectonica/data/cities.json",
+   "url": "https://msabid.github.io/Tectonica/data/cities.json",
    "title": "Cities",
    "description": "Places of about 40,000+ people and national capitals: [[name, country, lon, lat, population, rank, capital 0/1, admin1, ascii name]].",
    "bytes": 1124362,
@@ -83,7 +83,7 @@
   },
   {
    "path": "data/countries-110m.json",
-   "url": "https://msabid.github.io/tectonica/data/countries-110m.json",
+   "url": "https://msabid.github.io/Tectonica/data/countries-110m.json",
    "title": "Countries (coarse)",
    "description": "TopoJSON world-atlas 110m.",
    "bytes": 107761,
@@ -98,7 +98,7 @@
   },
   {
    "path": "data/countries-50m.json",
-   "url": "https://msabid.github.io/tectonica/data/countries-50m.json",
+   "url": "https://msabid.github.io/Tectonica/data/countries-50m.json",
    "title": "Countries",
    "description": "TopoJSON world-atlas 50m.",
    "bytes": 756420,
@@ -113,7 +113,7 @@
   },
   {
    "path": "data/elev.json",
-   "url": "https://msabid.github.io/tectonica/data/elev.json",
+   "url": "https://msabid.github.io/Tectonica/data/elev.json",
    "title": "Elevation and sea depth",
    "description": "Grid at 0.3 degrees: {w, h, x0, y0, step, b64: little-endian int16 metres}.",
    "bytes": 1924872,
@@ -129,7 +129,7 @@
   },
   {
    "path": "data/erupting.json",
-   "url": "https://msabid.github.io/tectonica/data/erupting.json",
+   "url": "https://msabid.github.io/Tectonica/data/erupting.json",
    "title": "Continuing eruptions",
    "description": "Volcanoes on the Smithsonian list of continuing eruptions. {asof: date, e: [[name, lon, lat, start yyyymmdd]]}",
    "bytes": 1363,
@@ -146,7 +146,7 @@
   },
   {
    "path": "data/euler.json",
-   "url": "https://msabid.github.io/tectonica/data/euler.json",
+   "url": "https://msabid.github.io/Tectonica/data/euler.json",
    "title": "Plate rotation fits",
    "description": "Per PB2002 plate: [wx, wy, wz, samples, rms_mm_per_yr] least-squares fit to velocity.json; null where fewer than 4 samples.",
    "bytes": 1646,
@@ -168,7 +168,7 @@
   },
   {
    "path": "data/marine.json",
-   "url": "https://msabid.github.io/tectonica/data/marine.json",
+   "url": "https://msabid.github.io/Tectonica/data/marine.json",
    "title": "Sea and ocean names",
    "description": "GeoJSON polygons of marine areas.",
    "bytes": 72436,
@@ -183,7 +183,7 @@
   },
   {
    "path": "data/paleo/b0.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b0.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b0.json",
    "title": "Plate edges 0 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 82546,
@@ -199,7 +199,7 @@
   },
   {
    "path": "data/paleo/b10.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b10.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b10.json",
    "title": "Plate edges 10 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 71761,
@@ -215,7 +215,7 @@
   },
   {
    "path": "data/paleo/b100.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b100.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b100.json",
    "title": "Plate edges 100 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 76365,
@@ -231,7 +231,7 @@
   },
   {
    "path": "data/paleo/b110.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b110.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b110.json",
    "title": "Plate edges 110 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 67319,
@@ -247,7 +247,7 @@
   },
   {
    "path": "data/paleo/b120.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b120.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b120.json",
    "title": "Plate edges 120 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 104050,
@@ -263,7 +263,7 @@
   },
   {
    "path": "data/paleo/b130.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b130.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b130.json",
    "title": "Plate edges 130 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 95600,
@@ -279,7 +279,7 @@
   },
   {
    "path": "data/paleo/b140.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b140.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b140.json",
    "title": "Plate edges 140 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 91875,
@@ -295,7 +295,7 @@
   },
   {
    "path": "data/paleo/b150.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b150.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b150.json",
    "title": "Plate edges 150 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 41250,
@@ -311,7 +311,7 @@
   },
   {
    "path": "data/paleo/b160.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b160.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b160.json",
    "title": "Plate edges 160 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 40021,
@@ -327,7 +327,7 @@
   },
   {
    "path": "data/paleo/b170.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b170.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b170.json",
    "title": "Plate edges 170 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 28695,
@@ -343,7 +343,7 @@
   },
   {
    "path": "data/paleo/b180.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b180.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b180.json",
    "title": "Plate edges 180 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 25812,
@@ -359,7 +359,7 @@
   },
   {
    "path": "data/paleo/b190.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b190.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b190.json",
    "title": "Plate edges 190 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 25874,
@@ -375,7 +375,7 @@
   },
   {
    "path": "data/paleo/b20.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b20.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b20.json",
    "title": "Plate edges 20 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 65139,
@@ -391,7 +391,7 @@
   },
   {
    "path": "data/paleo/b200.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b200.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b200.json",
    "title": "Plate edges 200 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 20826,
@@ -407,7 +407,7 @@
   },
   {
    "path": "data/paleo/b210.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b210.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b210.json",
    "title": "Plate edges 210 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 15413,
@@ -423,7 +423,7 @@
   },
   {
    "path": "data/paleo/b220.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b220.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b220.json",
    "title": "Plate edges 220 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 15381,
@@ -439,7 +439,7 @@
   },
   {
    "path": "data/paleo/b230.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b230.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b230.json",
    "title": "Plate edges 230 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 16862,
@@ -455,7 +455,7 @@
   },
   {
    "path": "data/paleo/b240.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b240.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b240.json",
    "title": "Plate edges 240 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 16053,
@@ -471,7 +471,7 @@
   },
   {
    "path": "data/paleo/b30.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b30.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b30.json",
    "title": "Plate edges 30 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 62090,
@@ -487,7 +487,7 @@
   },
   {
    "path": "data/paleo/b40.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b40.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b40.json",
    "title": "Plate edges 40 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 87434,
@@ -503,7 +503,7 @@
   },
   {
    "path": "data/paleo/b50.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b50.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b50.json",
    "title": "Plate edges 50 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 81220,
@@ -519,7 +519,7 @@
   },
   {
    "path": "data/paleo/b60.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b60.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b60.json",
    "title": "Plate edges 60 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 80641,
@@ -535,7 +535,7 @@
   },
   {
    "path": "data/paleo/b70.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b70.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b70.json",
    "title": "Plate edges 70 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 74801,
@@ -551,7 +551,7 @@
   },
   {
    "path": "data/paleo/b80.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b80.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b80.json",
    "title": "Plate edges 80 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 69759,
@@ -567,7 +567,7 @@
   },
   {
    "path": "data/paleo/b90.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/b90.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/b90.json",
    "title": "Plate edges 90 million years ago",
    "description": "GeoJSON FeatureCollection of plate boundaries (property type: SubductionZone, MidOceanRidge, Transform, ...).",
    "bytes": 85946,
@@ -583,7 +583,7 @@
   },
   {
    "path": "data/paleo/cities.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/cities.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/cities.json",
    "title": "Past city positions",
    "description": "Same order as cities.json. {n, frames: {Ma: base64 int16 pairs of 0.01 degrees, 32767 = did not exist}}.",
    "bytes": 2029336,
@@ -604,7 +604,7 @@
   },
   {
    "path": "data/paleo/coast.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/coast.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/coast.json",
    "title": "Past coastlines",
    "description": "Today's coastlines moved to past positions every 10 Myr, 0-240 Ma. Base rings plus per-frame int16 0.01 degree coordinates (base64).",
    "bytes": 1622093,
@@ -620,7 +620,7 @@
   },
   {
    "path": "data/paleo/labels.json",
-   "url": "https://msabid.github.io/tectonica/data/paleo/labels.json",
+   "url": "https://msabid.github.io/Tectonica/data/paleo/labels.json",
    "title": "Past continent labels",
    "description": "{names, frames: {Ma: [[lon, lat] or null]}}.",
    "bytes": 5047,
@@ -636,7 +636,7 @@
   },
   {
    "path": "data/plategrid.json",
-   "url": "https://msabid.github.io/tectonica/data/plategrid.json",
+   "url": "https://msabid.github.io/Tectonica/data/plategrid.json",
    "title": "Plate lookup grid",
    "description": "Plate code at each grid point: {lon0, lat0, step, nx, ny, codes, g (one character per cell)}.",
    "bytes": 28896,
@@ -652,7 +652,7 @@
   },
   {
    "path": "data/plates.json",
-   "url": "https://msabid.github.io/tectonica/data/plates.json",
+   "url": "https://msabid.github.io/Tectonica/data/plates.json",
    "title": "Plate shapes",
    "description": "GeoJSON FeatureCollection of PB2002 plates (properties Code, PlateName), simplified.",
    "bytes": 110853,
@@ -668,7 +668,7 @@
   },
   {
    "path": "data/quakes_m5.json",
-   "url": "https://msabid.github.io/tectonica/data/quakes_m5.json",
+   "url": "https://msabid.github.io/Tectonica/data/quakes_m5.json",
    "title": "Earthquake record since 2016",
    "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
    "bytes": 432425,
@@ -684,7 +684,7 @@
   },
   {
    "path": "data/quakes_month.json",
-   "url": "https://msabid.github.io/tectonica/data/quakes_month.json",
+   "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
    "bytes": 34593,
@@ -700,7 +700,7 @@
   },
   {
    "path": "data/velocity.json",
-   "url": "https://msabid.github.io/tectonica/data/velocity.json",
+   "url": "https://msabid.github.io/Tectonica/data/velocity.json",
    "title": "Plate velocity grid",
    "description": "Velocity relative to the mantle on a 2 degree grid: {lon0, lat0, step, nx, ny, v: [[east, north] mm/yr or null]}.",
    "bytes": 189298,
@@ -716,7 +716,7 @@
   },
   {
    "path": "data/volcanoes.json",
-   "url": "https://msabid.github.io/tectonica/data/volcanoes.json",
+   "url": "https://msabid.github.io/Tectonica/data/volcanoes.json",
    "title": "Holocene volcanoes",
    "description": "Volcanoes active in the last ~12,000 years. [[name, country, type, last eruption year (negative = BCE), elevation_m, lon, lat]]",
    "bytes": 79620,

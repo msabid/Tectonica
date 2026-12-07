@@ -25,7 +25,7 @@ Don't pay for a domain while the site earns nothing. Options, cheapest first:
 
 | Option | Cost | Address | Notes |
 |---|---|---|---|
-| Keep GitHub Pages address | $0 | `msabid.github.io/tectonica` | Works today, once the site is published (see D4). |
+| Keep GitHub Pages address | $0 | `msabid.github.io/Tectonica` | Works today, once the site is published (see D4). |
 | Cloudflare Pages subdomain | $0 | `tectonica.pages.dev` | Free plan: unlimited bandwidth, 500 builds/month, no 100 GB soft limit. Removes the GitHub Pages bandwidth risk (finding F53). |
 | JS.ORG subdomain | $0 | `tectonica.js.org` | Free for JavaScript project sites through a pull request to js-org/js.org. Rules: substantive JavaScript-ecosystem content, no personal pages. Tectonica is a JavaScript web app, but approval is the maintainers' call. One mirror reported new requests paused until mid-September 2026; check the official repository first. |
 | GitHub Student Developer Pack | $0 for a year | e.g. `tectonica.me` | Only if the owner is an eligible student. |
@@ -35,7 +35,7 @@ Don't pay for a domain while the site earns nothing. Options, cheapest first:
 
 ## D4 · The repository is private, so the site isn't published and can't get a DOI yet (found 2026-12-07)
 Facts checked:
-- The repository `msabid/Tectonica` is **private**, and GitHub Pages is **not enabled**, so `msabid.github.io/tectonica` (in the page's metadata and the sitemap) does not serve the site yet.
+- The repository `msabid/Tectonica` is **private**, and GitHub Pages is **not enabled**, so `msabid.github.io/Tectonica` (in the page's metadata and the sitemap) does not serve the site yet.
 - On GitHub's free plan, Pages is included for **public** repositories. Private-repository Pages needs a paid plan.
 - Zenodo's GitHub integration (automatic DOIs) works only with **public** repositories.
 

@@ -12,7 +12,7 @@ import datetime as dt, glob, hashlib, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
-SITE = 'https://msabid.github.io/tectonica/'
+SITE = 'https://msabid.github.io/Tectonica/'
 
 SRC = {
     'usgs': {'source': 'U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds', 'url': 'https://earthquake.usgs.gov/', 'licence': 'Public domain (U.S. Government work)'},

@@ -6,11 +6,11 @@ A living report, updated at the end of every development cycle. Newest cycle fir
 
 | | |
 |---|---|
-| Live site | **Not published.** The repository is private and GitHub Pages is off (decision D4). Every change is on branch `claude/admiring-hawking-r4h844`, waiting for the owner. |
+| Live site | **Published** at https://msabid.github.io/Tectonica/ (GitHub Pages, public repository). Cycle 2 merged into `main` on 2026-12-07; CI passed on `main`. All site links use `/Tectonica/` (GitHub Pages paths are case-sensitive). |
 | Running cost | **$0 a month.** No new recurring costs in cycles 1–2. |
 | Tests | 34 browser tests (incl. axe scans of 3 pages), 9 unit tests (about 8,000 random cases), 6 validator tests: **all passing** (end of cycle 2) |
 | Findings | 62 audit findings (F01–F62), 11 review findings (all fixed), 100 product opportunities (P01–P100) |
-| Owner actions waiting | Merge the branch; allow Actions to open pull requests; decide public repo vs Cloudflare Pages (D4); then publish |
+| Owner actions waiting | Allow Actions to create pull requests (Settings → Actions → General); connect Zenodo and publish a release for the DOI |
 
 ## Original product (before cycle 1)
 
@@ -58,8 +58,8 @@ The ranges cover 9 runs over three benchmark sessions; re-running an identical b
 
 | Item | State |
 |---|---|
-| DOI (P52, F39) | **Blocked**: needs a public repository or a manual Zenodo upload (D4) |
-| Publishing the site | **Blocked** on the owner (D4) |
+| DOI (P52, F39) | **Ready**: the repository is public; waiting for the owner to connect Zenodo and publish a release (D4) |
+| Publishing the site | **Done**: live on GitHub Pages |
 | Plate-rotation fits (F04) | Partly done: uncertainty is shown; the fits still need review by a geoscientist (P65) |
 | Live A/B testing | **Not built, deliberately**: it conflicts with the no-analytics promise (D2). An offline comparison method is in `07-premium-experiments.md` §7.4 |
 | Premium entitlements and payments | **Not built, deliberately**: non-commercial (D1), and a static site can't enforce paid access. Design ready in §7.2 |
@@ -105,7 +105,7 @@ Suspected issues it raised, and what was done:
 
 ### Next priorities (cycle 3 proposal)
 
-1. Owner: publish (D4), then connect Zenodo for a DOI.
+1. Owner: connect Zenodo and publish a release for a DOI; allow Actions to open the data pull request.
 2. P13 earthquake filters, P17/P31 "why here?" explanations, P21 PNG export.
 3. P36/P37 anomaly checks and summaries in the data-refresh pull request.
 4. P07 teacher pack, tested with 3–5 teachers (the first real user research).
