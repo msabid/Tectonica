@@ -5,7 +5,9 @@ title: "Tectonica: interactive tectonic plates globe, live earthquakes and Panga
 authors:
   - family-names: Abid
     given-names: Mushfiqus Salehin
-repository-code: "https://github.com/msabid/tectonica"
+repository-code: "https://github.com/msabid/Tectonica"
+version: "1.0.0"
+date-released: 2026-12-07
 url: "https://msabid.github.io/Tectonica/"
 license: MIT
 abstract: >-
