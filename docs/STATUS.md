@@ -8,7 +8,7 @@ A living report, updated at the end of every development cycle. Newest cycle fir
 |---|---|
 | Live site | **Published** at https://msabid.github.io/Tectonica/ (GitHub Pages, public repository). Cycle 2 merged into `main` on 2026-12-07; CI passed on `main`. All site links use `/Tectonica/` (GitHub Pages paths are case-sensitive). |
 | Running cost | **$0 a month.** No new recurring costs in cycles 1–2. |
-| Tests | 41 browser tests (incl. axe scans of 3 pages), 9 unit tests (about 8,000 random cases), 6 validator tests: **all passing** (end of cycle 3, on branch `claude/admiring-hawking-r4h844`; not yet on `main`) |
+| Tests | 41 browser tests (incl. axe scans of 3 pages), 9 unit tests (about 8,000 random cases), 7 validator tests: **all passing** (end of cycle 3, published on `main`) |
 | Findings | 62 audit findings (F01–F62), 11 review findings (all fixed), 100 product opportunities (P01–P100) |
 | Owner actions waiting | Allow Actions to create pull requests (Settings → Actions → General); connect Zenodo and publish a release for the DOI |
 
@@ -28,6 +28,7 @@ desktop; there was no way to see the newest earthquakes, eruptions or tsunami in
 | **Seafloor age is drawn as vector bands** (every 10 million years, built once with `d3.contours` and clipped to the data edge) instead of a pixel picture that dropped to 1/6 resolution while turning. Sharp at every zoom and while spinning. | Screenshots before/after; test "the seafloor age layer keeps drawing while the globe spins" |
 | **Happening now panel**: 6 newest M4.5+ earthquakes with "how long ago" times that update, counts for 24 h and 7 days, strongest this week; "New" marks and a screen-reader announcement for quakes that arrive while the page is open; US volcanoes on raised alert (USGS HANS, every 15 min); most recently started eruptions (Smithsonian list); tsunami section that links to the official warning centres and never claims there are no warnings. Every row opens on the globe. | 4 tests with fixed feeds, including the alert service being down and the "New" mark (mutation-checked: each test fails when its feature is removed) |
 | **Responsive layout**: phones and tablets keep one column (globe, place card, Happening now, cut tool, legend); 1100 px+ puts cards beside the globe; 1600 px+ uses both sides. One stylesheet, no new libraries. Reading order matches the visual order. | Tests at 1920, 1366 and 390 px wide (positions, no sideways scrolling); screenshots |
+| **Fix after publishing:** browsers could load the new page with the old `js/app.js` (GitHub Pages lets them keep files 10+ minutes), which looked like the old blurry layer and an empty panel. Script and stylesheet links now carry a content fingerprint (`?v=`), written by `tools/stamp.py`; `tools/validate.py` fails if one is out of date. | Validator test; 41 browser tests pass with fingerprinted links |
 | Security policy allows `volcanoes.usgs.gov` (USGS volcano alerts), nothing else new. Privacy text and methods page updated. | CSP tests pass with the panel open |
 
 ### Measured (headless Chromium, median of 3 runs, `docs/bench/after-cycle3.json`)

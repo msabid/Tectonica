@@ -40,6 +40,14 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn('js/lib.js', r.stdout)
 
+    def test_script_changed_without_new_fingerprint_fails(self):
+        # an edited js/app.js whose link still carries the old ?v= would let browsers keep the old copy
+        with open(os.path.join(self.tmp, 'js', 'app.js'), 'a') as f:
+            f.write('\n// edited')
+        r = run(self.tmp, '--against', 'none')
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('stamp.py', r.stdout)
+
     def test_changed_vendor_file_fails(self):
         with open(os.path.join(self.tmp, 'vendor', 'd3-7.8.5.min.js'), 'a') as f:
             f.write('//tampered')

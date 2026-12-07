@@ -36,7 +36,7 @@ test('still starts when every outside server is blocked', async ({ page }) => {
 });
 
 test('says so when the drawing library cannot load, instead of loading forever', async ({ page }) => {
-  await page.route('**/vendor/d3-*.js', r => r.fulfill({ status: 404, body: '' }));
+  await page.route(/\/vendor\/d3-[^/]*\.js/, r => r.fulfill({ status: 404, body: '' }));
   await page.goto('/');
   await expect(page.locator('#status')).toContainText("couldn't start");
 });

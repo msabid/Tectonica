@@ -146,6 +146,8 @@ def site():
     css = open(os.path.join(ROOT, 'vendor', 'fonts', 'fonts.css'), encoding='utf-8').read()
     for f in re.findall(r'url\(\./([\w.-]+)\)', css):
         check(os.path.exists(os.path.join(ROOT, 'vendor', 'fonts', f)), f'fonts.css refers to missing file {f}')
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'stamp.py'), '--check'], capture_output=True, text=True)
+    check(r.returncode == 0, 'stamp: ' + (r.stdout + r.stderr).strip())
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'catalog.py'), '--check'], capture_output=True, text=True)
     check(r.returncode == 0, 'catalog: ' + (r.stdout + r.stderr).strip())
     for path, sha in VENDOR.items():
