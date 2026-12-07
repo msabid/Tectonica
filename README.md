@@ -37,10 +37,10 @@ python3 tools/fetch_live.py       # refresh earthquakes and eruptions
 python3 tools/catalog.py          # update data/catalog.json after changing data
 ```
 
-Code layout: `index.html` (page and styles), `js/lib.js` (pure helpers, unit-tested), `js/app.js` (globe and interface), `js/boot.js` (start-up error message), `vendor/` (D3, TopoJSON and fonts, pinned by SHA-256). Project status: [`docs/STATUS.md`](docs/STATUS.md).
+Code layout: `index.html` (page and styles), `js/lib.js` (pure helpers, unit-tested), `js/app.js` (globe and interface), `js/boot.js` (start-up error message), `vendor/` (D3, TopoJSON and fonts, pinned by SHA-256).
 
 ## Cite
-See [`CITATION.cff`](CITATION.cff), or GitHub's "Cite this repository" button. Releases are archived with a DOI once Zenodo is connected (see [`docs/decisions.md`](docs/decisions.md)). Please also cite the data sources you rely on.
+See [`CITATION.cff`](CITATION.cff), or GitHub's "Cite this repository" button. Releases are archived with a DOI once Zenodo is connected. Changes per version: [`CHANGELOG.md`](CHANGELOG.md). Please also cite the data sources you rely on.
 
 ## Licences
 - Code: MIT — see `LICENSE`.
