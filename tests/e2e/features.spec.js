@@ -5,13 +5,15 @@ const AxeBuilder = require('@axe-core/playwright').default;
 const fs = require('fs');
 
 const LIVE = /earthquake\.usgs\.gov\/earthquakes\/feed/;
+const HANS = /volcanoes\.usgs\.gov\/hans-public\/api/;
 const QUAKE = [142.37, 38.3, 24, 6.1, Date.now() - 3600e3, 'test quake off Honshu, Japan', 'https://earthquake.usgs.gov/earthquakes/eventpage/test0001'];
 const feed = qs => ({ type: 'FeatureCollection', metadata: { generated: Date.now() },
-  features: qs.map(([lon, lat, depth, mag, time, place, url]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, depth] }, properties: { mag, time, place, url } })) });
+  features: qs.map(([lon, lat, depth, mag, time, place, url, tsunami]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, depth] }, properties: { mag, time, place, url, tsunami: tsunami || 0 } })) });
 
 test.beforeEach(async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.route(LIVE, r => r.fulfill({ json: feed([QUAKE]) }));
+  await page.route(HANS, r => r.fulfill({ json: [] }));
   await page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
 });
 async function ready(page) { await expect(page.locator('#status')).toBeHidden({ timeout: 30000 }); }
@@ -218,4 +220,108 @@ test('a near-perfect model fit is not shown as a precise speed', async ({ page }
   await expect(page.locator('#f1')).toContainText('Model estimate');
   await expect(page.locator('#f1')).not.toContainText('±0 ');
   await expect(page.locator('#f1')).toContainText('GPS');
+});
+
+/* ---------- Happening now, layout, seafloor age ---------- */
+test('Happening now lists the newest earthquake first and opens it on the globe', async ({ page }) => {
+  const older = [-70, -20, 30, 5.5, Date.now() - 5 * 3600e3, 'test quake off Chile', 'https://earthquake.usgs.gov/earthquakes/eventpage/test0002'];
+  await page.unroute(LIVE);
+  await page.route(LIVE, r => r.fulfill({ json: feed([older, QUAKE]) }));
+  await page.goto('/'); await ready(page);
+  const rows = page.locator('#lqList .lrow');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('M6.1');
+  await expect(rows.first()).toContainText('1 h ago');
+  await expect(page.locator('#lqSum')).toContainText('2 of magnitude 4.5+ in the past 24 hours');
+  await expect(page.locator('#lqSum')).toContainText('Strongest this week: M6.1');
+  await rows.first().click();
+  await expect(page.locator('#iTitle')).toHaveText('Magnitude 6.1 earthquake');
+  await expect(page.locator('[data-l=quakes]')).toHaveAttribute('aria-pressed', 'true');
+  await noCSP(page);
+});
+
+test('an earthquake that arrives while the page is open is marked New', async ({ page }) => {
+  let list = [QUAKE];
+  await page.clock.install();
+  await page.unroute(LIVE);
+  await page.route(LIVE, r => r.fulfill({ json: feed(list) }));
+  await page.goto('/'); await ready(page);
+  await expect(page.locator('#lqList .lrow')).toHaveCount(1);
+  await expect(page.locator('#lqList .nw')).toHaveCount(0);
+  list = [[150, -6, 40, 5.4, Date.now() + 60e3, 'test quake, Papua New Guinea'], QUAKE];
+  await page.clock.fastForward('05:05');
+  await expect(page.locator('#lqList .lrow')).toHaveCount(2);
+  await expect(page.locator('#lqList .lrow').first().locator('.nw')).toHaveText('New');
+  await expect(page.locator('#lqList .nw')).toHaveCount(1);
+  await expect(page.locator('#liveSay')).toContainText('1 new earthquake');
+});
+
+test('US volcano alerts and the tsunami flag are shown, and the flag is called not a warning', async ({ page }) => {
+  await page.unroute(HANS); await page.unroute(LIVE);
+  await page.route(HANS, r => r.fulfill({ json: [{ volcano_name: 'Kilauea', obs_abbr: 'hvo', color_code: 'ORANGE', alert_level: 'WATCH', sent_unixtime: Math.round(Date.now() / 1000) - 7200, notice_url: 'https://volcanoes.usgs.gov/hans-public/notice/test' }] }));
+  await page.route(LIVE, r => r.fulfill({ json: feed([[...QUAKE.slice(0, 7), 1]]) }));
+  await page.goto('/'); await ready(page);
+  await expect(page.locator('#lvUS .lrow')).toContainText('Kilauea');
+  await expect(page.locator('#lvUS .badge')).toHaveText('watch');
+  await expect(page.locator('#ltFlag')).toContainText('not a warning');
+  await expect(page.locator('#live')).not.toContainText(/no tsunami warnings/i);
+  await expect(page.locator('#live a[href="https://www.tsunami.gov/"]')).toBeVisible();
+  await page.locator('#lvUS .lrow').click();
+  await expect(page.locator('#iTitle')).toHaveText('Kilauea');
+  await noCSP(page);
+});
+
+test('the panel stays quiet when the volcano alert service is down', async ({ page }) => {
+  await page.unroute(HANS);
+  await page.route(HANS, r => r.abort());
+  await page.goto('/'); await ready(page);
+  await expect(page.locator('#lqList .lrow')).toHaveCount(1);
+  await expect(page.locator('#lvList .lrow').first()).toBeVisible();
+  await expect(page.locator('#banner')).not.toBeVisible();
+});
+
+test('wide screens use the space beside the globe', async ({ browser }) => {
+  for (const width of [1920, 1366]) {
+    const page = await browser.newPage({ viewport: { width, height: 1000 } });
+    await page.route(LIVE, r => r.fulfill({ json: feed([QUAKE]) }));
+    await page.route(HANS, r => r.fulfill({ json: [] }));
+    await page.goto('/'); await ready(page);
+    const st = await page.locator('#stage').boundingBox(), live = await page.locator('#live').boundingBox(), info = await page.locator('#info').boundingBox();
+    expect(live.x).toBeGreaterThanOrEqual(st.x + st.width);
+    expect(live.y).toBeLessThan(st.y + st.height);
+    if (width >= 1600) expect(info.x + info.width).toBeLessThanOrEqual(st.x);
+    else expect(info.x).toBeGreaterThanOrEqual(st.x + st.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.close();
+  }
+});
+
+test('on a phone the cards stack under the globe in reading order', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await page.route(LIVE, r => r.fulfill({ json: feed([QUAKE]) }));
+  await page.route(HANS, r => r.fulfill({ json: [] }));
+  await page.goto('/'); await ready(page);
+  const ys = [];
+  for (const id of ['#stage', '#info', '#live', '#cutCard', '#about']) ys.push((await page.locator(id).boundingBox()).y);
+  expect(ys).toEqual([...ys].sort((a, b) => a - b));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#live').scrollIntoViewIfNeeded();
+  await expect(page.locator('#lqList .lrow')).toHaveCount(1);
+  await page.close();
+});
+
+test('the seafloor age layer keeps drawing while the globe spins (it used to switch to a coarse picture)', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/?l=age&lat=0&lon=-30&z=1'); await ready(page);
+  await page.click('#zspin'); // start spinning again (opening a link stops it)
+  await expect(page.locator('#zspin')).toHaveAttribute('aria-label', 'Pause spinning');
+  await page.waitForTimeout(1500);
+  // most of the visible ocean is painted in the layer's viridis colours (purple, teal, green, yellow), not the plain sea blue
+  const share = await page.evaluate(() => { const c = document.getElementById('cv'), x = c.getContext('2d'), w = c.width, h = c.height;
+    const d = x.getImageData(Math.round(w * .35), Math.round(h * .3), Math.round(w * .3), Math.round(h * .4)).data; let sea = 0, age = 0;
+    for (let i = 0; i < d.length; i += 16) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]]; if (r === 0x10 && g === 0x40 && b === 0x6a) sea++; else if (g > b * .6 && !(r > 180 && g > 160 && b > 120)) age++; }
+    return age / (age + sea + 1); });
+  expect(share).toBeGreaterThan(0.5);
+  await expect(page.locator('#legend')).toContainText('steps of 10 million');
+  expect(errors).toEqual([]);
 });

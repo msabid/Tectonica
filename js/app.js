@@ -31,7 +31,7 @@ const fElev=m=>{const v=mi()?Math.round(m*3.28084):Math.round(m),u=mi()?' ft':' 
 const fLife=mm=>mi()?(mm*80/304.8).toFixed(1)+' ft':(mm*80/1000).toFixed(1)+' m';
 
 /* ---------- sizing ---------- */
-function size(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;cv.width=fx.width=Math.round(W*DPR);cv.height=fx.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);fctx.setTransform(DPR,0,0,DPR,0,0);base=Math.min(W,H)/2-10;proj.translate([W/2,H/2]);proj.scale(base*S.k);ageJob=null;draw();}
+function size(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;cv.width=fx.width=Math.round(W*DPR);cv.height=fx.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);fctx.setTransform(DPR,0,0,DPR,0,0);base=Math.min(W,H)/2-10;proj.translate([W/2,H/2]);proj.scale(base*S.k);draw();}
 const center=()=>{const r=proj.rotate();return[-r[0],-r[1]];};
 const vis=(p,m=0.02)=>d3.geoDistance(p,center())<Math.PI/2-m;
 const limbA=p=>Math.max(0,Math.min(1,(Math.PI/2-d3.geoDistance(p,center()))/0.22));
@@ -93,19 +93,25 @@ function sunPos(d){const jd=d/864e5+2440587.5,n=jd-2451545,L=(280.46+0.9856474*n
   const dec=Math.asin(Math.sin(eps)*Math.sin(lam))*DEG,ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))*DEG,eot=(((L-ra)%360+540)%360-180)*4;
   const utcMin=d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60;return[-(utcMin+eot-720)/4,dec];}
 
-/* ---------- seafloor age raster (chunked) ---------- */
-let ageJob=null;const VIR=d3.range(256).map(i=>{const c=d3.rgb(d3.interpolateViridis(1-Math.min(1,i/180)));return[c.r,c.g,c.b];});
-function ageKey(){return proj.rotate().map(x=>x.toFixed(2)).join()+proj.scale().toFixed(1)+W+H;}
+/* ---------- seafloor age: vector bands ----------
+   Built once from the age grid with d3.contours (bands every 10 million years), then drawn as ordinary map shapes, so
+   the layer stays sharp at every zoom and while the globe spins. A coarser set is used while the globe is moving. */
+const AGE_TH=d3.range(0,180,10),ageCol=a=>d3.interpolateViridis(1-Math.min(1,(a+5)/180));
 function ageSample(G,lon,lat){const x=(lon-G.x0)/G.step,y=(lat-G.y0)/G.step,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;let s=0,w=0;
   for(const [dx,dy,ww] of [[0,0,(1-fx)*(1-fy)],[1,0,fx*(1-fy)],[0,1,(1-fx)*fy],[1,1,fx*fy]]){const r=y0+dy;if(r<0||r>=G.h)continue;const v=G.a[r*G.w+(((x0+dx)%G.w)+G.w)%G.w];if(v!==255){s+=v*ww;w+=ww;}}return w>0.5?s/w:-1;}
-function ageStart(sc){const w=Math.ceil(W/sc),h=Math.ceil(H/sc),c=document.createElement('canvas');c.width=w;c.height=h;ageJob={key:ageKey(),sc,c,x:c.getContext('2d'),img:null,y:0,w,h,done:false};ageJob.img=ageJob.x.createImageData(w,h);}
-function ageStep(budget){const J=ageJob,G=D.ageg;if(!J||!G||J.done)return;const t0=performance.now(),o=J.img.data,r2=proj.scale()**2;
-  while(J.y<J.h){const y=J.y++;for(let x=0;x<J.w;x++){const px=x*J.sc-W/2,py=y*J.sc-H/2;if(px*px+py*py>r2)continue;const ll=proj.invert([x*J.sc,y*J.sc]);if(!ll)continue;const a=ageSample(G,ll[0],ll[1]);if(a<0)continue;const c=VIR[Math.round(a)],k=(y*J.w+x)*4;o[k]=c[0];o[k+1]=c[1];o[k+2]=c[2];o[k+3]=215;}
-    if(performance.now()-t0>budget)break;}
-  J.x.putImageData(J.img,0,0);if(J.y>=J.h)J.done=true;}
-function ageDraw(fast){if(!D.ageg){needAgeGrid();return;}const key=ageKey();
-  if(fast){ageStart(6);ageStep(1e9);ctx.drawImage(ageJob.c,0,0,W,H);ageJob=null;return;}
-  if(!ageJob||ageJob.key!==key||ageJob.sc!==2)ageStart(2);ageStep(10);ctx.drawImage(ageJob.c,0,0,W,H);if(!ageJob.done)requestAnimationFrame(()=>draw());}
+/* f = keep every f-th grid point, averaging the 3x3 block around it. Empty cells (land, no data) are then filled from
+   their neighbours so band edges don't crowd together at coasts, and the bands are clipped to the real data edge. */
+function ageBands(G,f){const n=G.w-1,w=Math.floor(n/f)+1,h=Math.floor((G.h-1)/f)+1,v=new Float64Array(w*h),ok=new Float64Array(w*h),st=G.step*f;
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){let s=0,k=0,m=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const R=r*f+dr;if(R<0||R>=G.h)continue;m++;const x=G.a[R*G.w+((c*f+dc)%n+n)%n];if(x!==255){s+=x;k++;}}
+    const i=r*w+c;if(k*2>=m){v[i]=s/k;ok[i]=1;}else v[i]=NaN;}
+  for(let pass=0;pass<3;pass++){const u=v.slice();for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=r*w+c;if(!isNaN(v[i]))continue;let s=0,k=0;
+    for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){const R=r+dr;if(R<0||R>=h)continue;const x=v[R*w+((c+dc)%(w-1)+(w-1))%(w-1)];if(!isNaN(x)){s+=x;k++;}}if(k)u[i]=s/k;}v.set(u);}
+  for(let i=0;i<v.length;i++)if(isNaN(v[i]))v[i]=-1;
+  const ll=([x,y])=>[Math.max(-180,Math.min(180,G.x0+(x-.5)*st)),Math.max(-90,Math.min(90,G.y0+(y-.5)*st))],geo=c=>({type:'MultiPolygon',coordinates:c.coordinates.map(p=>p.map(r=>r.map(ll)))});
+  return{mask:geo(d3.contours().size([w,h]).contour(ok,.5)),bands:d3.contours().size([w,h]).thresholds(AGE_TH)(v).map(c=>({col:ageCol(c.value),g:geo(c)}))};}
+function ageDraw(fast){const G=D.ageg;if(!G){needAgeGrid();return;}
+  if(!D.ageB)D.ageB={fine:ageBands(G,2),fast:ageBands(G,4)};const B=D.ageB[fast||(S.spin&&!S.sel)?'fast':'fine'];
+  ctx.save();ctx.beginPath();path(B.mask);ctx.clip();for(const b of B.bands){ctx.beginPath();path(b.g);ctx.fillStyle=b.col;ctx.fill();}ctx.restore();}
 
 /* ---------- drawing ---------- */
 let pastData=null,cityHits=[];
@@ -231,7 +237,7 @@ cv.addEventListener('keydown',e=>{const r=proj.rotate(),st=10/S.k;let used=true;
   else if(e.key==='+'||e.key==='=')$('zin').click();else if(e.key==='-')$('zout').click();else if(e.key==='Enter'){S.view==='past'?pastTap(center()):inspect(center());}else used=false;
   if(used){e.preventDefault();setSpin(false);draw();}});
 let lastSpin=0;
-d3.timer(t=>{if(!S.spin||S.busy||document.hidden||!stageVisible||!D.land110)return;if(t-lastSpin<66)return;const dtt=Math.min(150,t-lastSpin);lastSpin=t;const r=proj.rotate();proj.rotate([r[0]+.0036*dtt,r[1]]);draw(!D.land50||S.layers.age);});
+d3.timer(t=>{if(!S.spin||S.busy||document.hidden||!stageVisible||!D.land110)return;if(t-lastSpin<66)return;const dtt=Math.min(150,t-lastSpin);lastSpin=t;const r=proj.rotate();proj.rotate([r[0]+.0036*dtt,r[1]]);draw(!D.land50);});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw();});
 function hideHint(){$('hint').style.opacity=0;}
 setTimeout(hideHint,4500);
@@ -409,13 +415,13 @@ $('layBtn').onclick=()=>{const o=!$('lpanel').classList.contains('open');openLay
 const LIVE_QUAKES='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson',QUAKE_REFRESH_MS=5*60e3;
 const fmtWhen=d=>new Date(d).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}),fmtDay=d=>new Date(d).toLocaleDateString(undefined,{dateStyle:'medium'});
 function fetchLiveQuakes(){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);return fetch(LIVE_QUAKES,{cache:'no-cache',signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json();}).finally(()=>clearTimeout(to))
-  .then(j=>{D.quakes=j.features.map(f=>[f.geometry.coordinates[0],f.geometry.coordinates[1],f.geometry.coordinates[2],f.properties.mag,f.properties.time,f.properties.place,f.properties.url]);D.qLive=true;D.qFetched=Date.now();
+  .then(j=>{D.quakes=j.features.map(f=>[f.geometry.coordinates[0],f.geometry.coordinates[1],f.geometry.coordinates[2],f.properties.mag,f.properties.time,f.properties.place,f.properties.url,f.properties.tsunami?1:0]);D.qLive=true;D.qFetched=Date.now();
     D.qNote=`Earthquakes are live from USGS: magnitude 4.5+ in the past 30 days (${D.quakes.length}), updated ${fmtWhen(j.metadata.generated)}; checked again every 5 minutes.`;});}
 function needQuakes(){if(lazy.quakes)return lazy.quakes;
   lazy.quakes=fetchLiveQuakes()
    .catch(()=>getJSON('data/quakes_month.json').then(j=>{D.quakes=j.q;D.qLive=false;D.qFetched=Date.now();D.qNote=`Earthquakes: magnitude 4.5+ from the 30 days before ${fmtWhen(j.generated)} (a saved copy, because the live USGS feed could not be reached; trying again every 5 minutes).`;}))
-   .then(()=>{legend();dnote();draw();}).catch(()=>{delete lazy.quakes;toast("Couldn't load earthquakes.",needQuakes);});return lazy.quakes;}
-function refreshQuakes(){if(document.hidden||!D.quakes)return;fetchLiveQuakes().then(()=>{legend();dnote();draw();}).catch(()=>{});}
+   .then(()=>{legend();dnote();draw();liveQuakes();}).catch(()=>{delete lazy.quakes;liveQuakes();if(S.layers.quakes)toast("Couldn't load earthquakes.",needQuakes);});return lazy.quakes;}
+function refreshQuakes(){if(document.hidden||!D.quakes)return;fetchLiveQuakes().then(()=>{legend();dnote();draw();liveQuakes();}).catch(()=>{});}
 setInterval(refreshQuakes,QUAKE_REFRESH_MS);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.quakes&&Date.now()-(D.qFetched||0)>QUAKE_REFRESH_MS)refreshQuakes();});
 /* Big-earthquake record (M5+ since 2016) = the saved USGS catalogue plus any newer M5+ events from the live feed, so counts run up to the latest event. */
@@ -425,6 +431,55 @@ function needM5(){return Promise.all([need('m5','data/quakes_m5.json',null,'the 
 /* Eruptions come from the Smithsonian list saved with the site (their server can't be read from a browser). Refreshed by a scheduled job; treated as stale after 21 days. */
 const ERUPT_STALE_DAYS=21,eruptFresh=()=>!!D.erupting&&(Date.now()-Date.parse(D.erupting.asof))/864e5<=ERUPT_STALE_DAYS;
 function needVolc(){need('volcanoes','data/volcanoes.json',null,'volcanoes');need('erupting','data/erupting.json',null,'current eruptions').then(()=>{dnote();legend();}).catch(()=>{});}
+/* ---------- Happening now ----------
+   Newest earthquakes (the same USGS feed as the map layer), the Smithsonian list of continuing eruptions, and USGS
+   alert levels for US volcanoes (HANS, which allows browser requests). Loads when the panel comes into view, then keeps
+   itself current: earthquakes every 5 minutes, US volcano alerts every 15, the "how long ago" times every 30 seconds.
+   There is no tsunami feed a browser may read, so the panel links to the official warning centres instead. */
+const HANS='https://volcanoes.usgs.gov/hans-public/api/volcano/getElevatedVolcanoes',HANS_MS=15*60e3,HANS_OK=/^https:\/\/volcanoes\.usgs\.gov\//;
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);if(s<90)return'just now';const m=s/60;if(m<60)return Math.round(m)+' min ago';const h=m/60;if(h<36)return Math.round(h)+' h ago';return Math.round(h/24)+' days ago';};
+const magCol=m=>m>=7?'#ff5a5f':m>=6?'#ff9f43':m>=5?'#ffe14d':'#c9d3e0';
+const ALERT={RED:'#ff5a5f',ORANGE:'#ff9f43',YELLOW:'#ffe14d',GREEN:'#7bd88f'};
+let liveOn=false,seenQ=null;
+const qKey=q=>q[4]+'|'+q[0]+'|'+q[1];
+function liveTick(){document.querySelectorAll('#live time[data-t]').forEach(t=>{t.textContent=ago(+t.dataset.t);});
+  if(D.qFetched)$('lqWhen').textContent=(D.qLive?'USGS live, checked ':'saved copy, loaded ')+ago(D.qFetched);}
+function liveQuakes(){if(!liveOn)return;const sum=$('lqSum'),list=$('lqList');
+  if(!D.quakes){sum.textContent="Couldn't reach USGS just now. Trying again every 5 minutes.";list.innerHTML='';return;}
+  const now=Date.now(),qs=D.quakes.slice().sort((a,b)=>b[4]-a[4]),day=qs.filter(q=>now-q[4]<864e5),wk=qs.filter(q=>now-q[4]<7*864e5),
+    big=wk.reduce((m,q)=>!m||q[3]>m[3]?q:m,null),fresh=seenQ?qs.filter(q=>!seenQ.has(qKey(q))):[];
+  sum.textContent=`${day.length} of magnitude 4.5+ in the past 24 hours, ${wk.length} in the past week${big?`. Strongest this week: M${big[3].toFixed(1)}, ${big[5]||coordStr([big[0],big[1]])}`:''}.`;
+  list.innerHTML=qs.slice(0,6).map((q,i)=>`<li><button class="lrow" data-q="${i}"><span class="m" style="background:${magCol(q[3])}">M${q[3].toFixed(1)}</span><span>${esc(q[5]||coordStr([q[0],q[1]]))}${fresh.includes(q)?'<span class="nw">New</span>':''}</span><small><time data-t="${q[4]}" datetime="${new Date(q[4]).toISOString()}">${ago(q[4])}</time></small></button></li>`).join('');
+  list.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>liveGoQuake(qs[+b.dataset.q]));
+  if(fresh.length){const f=fresh[0];$('liveSay').textContent=`${fresh.length} new earthquake${fresh.length>1?'s':''}. Latest: magnitude ${f[3].toFixed(1)}, ${f[5]||''}.`;}
+  if(!seenQ)seenQ=new Set();qs.forEach(q=>seenQ.add(qKey(q)));
+  const ts=wk.filter(q=>q[7]);$('ltFlag').hidden=!ts.length;
+  if(ts.length)$('ltFlag').innerHTML=`USGS marks ${ts.length===1?'one earthquake':ts.length+' earthquakes'} this week as large and in an ocean area where a tsunami is possible (latest: M${ts[0][3].toFixed(1)}, ${esc(ts[0][5]||'')}). <b>That flag is not a warning</b>: it does not mean a tsunami happened.`;
+  liveTick();}
+function liveGoQuake(q){if(S.view==='past')setView('earth',true);if(!S.layers.quakes){S.layers.quakes=true;chips();legend();}flyTo([q[0],q[1]],4);showQuake(q);if(W<=600||innerWidth<1100)$('info').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}
+function findVolc(name,lon,lat){if(!D.volcanoes)return null;const n=norm(name).replace(/ (seamount|volcano|volcanic field)$/,'');
+  return D.volcanoes.find(o=>lon!=null?Math.abs(o[5]-lon)<.05&&Math.abs(o[6]-lat)<.05:norm(o[0])===n)||D.volcanoes.find(o=>norm(o[0]).startsWith(n));}
+function liveGoVolc(o){if(!o)return;if(S.view==='past')setView('earth',true);if(!S.layers.volcanoes){S.layers.volcanoes=true;needVolc();chips();legend();}flyTo([o[5],o[6]],4);showVolcano(o);if(innerWidth<1100)$('info').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}
+const ymd=s=>{s=String(s||'');return s.length>=8?new Date(Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8))):s.length>=4?new Date(Date.UTC(+s.slice(0,4),0,1)):null;};
+function liveVolc(){if(!liveOn)return;const us=$('lvUS'),sum=$('lvSum'),list=$('lvList');
+  const H=D.hans||[];us.innerHTML=H.length?H.map((h,i)=>{const c=String(h.color_code||'').toUpperCase(),t=(h.sent_unixtime||0)*1000,o=findVolc(h.volcano_name||'');
+    return`<li><${o?'button':'div'} class="lrow" ${o?`data-h="${i}"`:''}><span class="badge" style="background:${ALERT[c]||'#c9d3e0'}">${esc((h.alert_level||c||'').toLowerCase())}</span><span>${esc(h.volcano_name)} <small>(${esc((h.obs_abbr||'').toUpperCase())}, USGS)</small></span><small>${t?`<time data-t="${t}">${ago(t)}</time>`:''}</small></${o?'button':'div'}></li>`;}).join(''):'';
+  us.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>liveGoVolc(findVolc(H[+b.dataset.h].volcano_name)));
+  $('lvUSn').textContent=D.hans?(H.length?'US volcanoes on raised alert (USGS volcano observatories):':'No US volcano is on raised alert right now (USGS).'):'';
+  if(!D.erupting){sum.textContent='Loading the list of continuing eruptions…';list.innerHTML='';return;}
+  if(!eruptFresh()){sum.textContent=`The saved eruption list dates from ${fmtDay(D.erupting.asof)}, too old to show as current. See volcano.si.edu.`;list.innerHTML='';return;}
+  const es=D.erupting.e.slice().sort((a,b)=>String(b[3]||'0').localeCompare(String(a[3]||'0')));
+  sum.innerHTML=`${es.length} volcanoes erupting worldwide (<a href="https://volcano.si.edu/" rel="noopener" target="_blank">Smithsonian</a> list, updated ${esc(fmtDay(D.erupting.asof))}). Most recently started:`;
+  list.innerHTML=es.slice(0,5).map((e,i)=>{const d=ymd(e[3]);return`<li><button class="lrow" data-e="${i}"><span class="m" style="background:#ff4060;color:#fff">▲</span><span>${esc(e[0])}</span><small>${d?'since '+esc(d.toLocaleDateString(undefined,String(e[3]).length>=8?{dateStyle:'medium',timeZone:'UTC'}:{year:'numeric',timeZone:'UTC'})):''}</small></button></li>`;}).join('');
+  list.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=es[+b.dataset.e];need('volcanoes','data/volcanoes.json',null,'volcanoes').then(()=>liveGoVolc(findVolc(e[0],e[1],e[2]))).catch(()=>{});});
+  liveTick();}
+function fetchHans(){if(document.hidden&&D.hans)return;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+  fetch(HANS,{cache:'no-cache',signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{if(!Array.isArray(j))throw 0;
+    D.hans=j.filter(h=>h&&h.volcano_name&&(!h.notice_url||HANS_OK.test(h.notice_url))).sort((a,b)=>(b.sent_unixtime||0)-(a.sent_unixtime||0)).slice(0,8);liveVolc();}).catch(()=>{}).finally(()=>clearTimeout(to));}
+function liveStart(){if(liveOn)return;liveOn=true;needQuakes().catch(()=>{});
+  Promise.all([need('erupting','data/erupting.json',null,'current eruptions'),need('volcanoes','data/volcanoes.json',null,'volcanoes')]).then(liveVolc,liveVolc);
+  fetchHans();setInterval(fetchHans,HANS_MS);setInterval(liveTick,30e3);liveVolc();}
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();liveStart();}},{rootMargin:'300px'}).observe($('live'));
 function dnote(){const now=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'});
   const parts=[`Day and night shading is for right now (${now}, your time).`,D.qNote||'Earthquakes load from USGS when you turn the layer on.',D.erupting?(eruptFresh()?`Volcanoes erupting: the Smithsonian list of continuing eruptions, updated ${fmtDay(D.erupting.asof)} (${D.erupting.e.length} volcanoes).`:`The saved eruption list dates from ${fmtDay(D.erupting.asof)}, which is too old to show as current, so erupting volcanoes aren't highlighted.`):'','Plates, seafloor ages, cities and borders are reference datasets listed at the bottom of the page.'];
   $('dnote').textContent=parts.filter(Boolean).join(' ');$('qActs').hidden=!(S.view!=='past'&&S.layers.quakes&&D.quakes);$('layN').textContent=CHIPS[S.view].filter(([k])=>S.layers[k]).length;}
@@ -445,7 +500,7 @@ function legend(){const L=[],ln=(st,n)=>`<span><i style="border-top-color:${st.c
   if(S.view==='past'){L.push(ln(PST.SubductionZone,'Subduction'),ln(PST.MidOceanRidge,'Ridge'),ln(PST.Transform,'Transform'));}
   if(S.view!=='past'&&S.layers.quakes){L.push(`<span><i class="dot" style="background:${QC(10)}"></i>Quake 0–70 km deep</span><span><i class="dot" style="background:${QC(100)}"></i>70–300 km</span><span><i class="dot" style="background:${QC(400)}"></i>300+ km · bigger dot = stronger</span>`);}
   if(S.view!=='past'&&S.layers.volcanoes)L.push('<span><i class="dot" style="background:#ff4060;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Volcano active in the last 12,000 years · pulsing ring = on the Smithsonian&rsquo;s current eruption list</span>');
-  if(S.view!=='past'&&S.layers.age)L.push(`<span style="flex-basis:100%"><i style="width:140px;height:10px;border:0;background:linear-gradient(90deg,${d3.range(0,181,30).map(a=>d3.interpolateViridis(1-a/180)).join(',')})"></i>Seafloor age: 0 (new, at ridges) to 180+ million years</span>`);
+  if(S.view!=='past'&&S.layers.age)L.push(`<span style="flex-basis:100%"><i style="width:140px;height:10px;border:0;background:linear-gradient(90deg,${AGE_TH.map((a,i)=>`${ageCol(a)} ${(i/AGE_TH.length*100).toFixed(1)}% ${((i+1)/AGE_TH.length*100).toFixed(1)}%`).join(',')})"></i>Seafloor age: 0 (new, at ridges) to 180+ million years, in steps of 10 million</span>`);
   $('legend').innerHTML=L.join('')||'<span>Tap the globe to explore. Switch View to Plates to see the pieces of Earth\'s shell.</span>';}
 function setView(v,push){S.view=v;$('modeLbl').textContent=NAMES[v];document.querySelectorAll('#opts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   $('pastCard').hidden=v!=='past';$('info').hidden=v==='past';$('cutCard').hidden=v==='past';$('sliceCard').hidden=v==='past'||!D.sliceData;

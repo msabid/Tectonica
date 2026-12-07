@@ -2,19 +2,48 @@
 
 A living report, updated at the end of every development cycle. Newest cycle first. Everything marked **Done** has a test or a measurement behind it; anything else says what it is.
 
-## At a glance (2026-12-07, end of cycle 2)
+## At a glance (2026-12-07, end of cycle 3)
 
 | | |
 |---|---|
 | Live site | **Published** at https://msabid.github.io/Tectonica/ (GitHub Pages, public repository). Cycle 2 merged into `main` on 2026-12-07; CI passed on `main`. All site links use `/Tectonica/` (GitHub Pages paths are case-sensitive). |
 | Running cost | **$0 a month.** No new recurring costs in cycles 1–2. |
-| Tests | 34 browser tests (incl. axe scans of 3 pages), 9 unit tests (about 8,000 random cases), 6 validator tests: **all passing** (end of cycle 2) |
+| Tests | 41 browser tests (incl. axe scans of 3 pages), 9 unit tests (about 8,000 random cases), 6 validator tests: **all passing** (end of cycle 3, on branch `claude/admiring-hawking-r4h844`; not yet on `main`) |
 | Findings | 62 audit findings (F01–F62), 11 review findings (all fixed), 100 product opportunities (P01–P100) |
 | Owner actions waiting | Allow Actions to create pull requests (Settings → Actions → General); connect Zenodo and publish a release for the DOI |
 
 ## Original product (before cycle 1)
 
 A single static `index.html` with a D3 globe: Earth, Plates and Time machine views; layers for live earthquakes (USGS), volcanoes and eruptions (Smithsonian), seafloor age, plate edges and day/night; tap-to-inspect cards; cross-sections; search; accessible mode; km or miles. Data in `data/` with no build scripts, tests or automation. Libraries and fonts loaded from CDNs.
+
+## Cycle 3 (2026-12-07): sharp seafloor ages, Happening now, wide-screen layout
+
+Asked for by the owner: the seafloor-age layer went blurry while the globe turned; the space beside the globe was empty on
+desktop; there was no way to see the newest earthquakes, eruptions or tsunami information; the page should feel more alive.
+
+### Implemented and tested
+
+| Change | Evidence |
+|---|---|
+| **Seafloor age is drawn as vector bands** (every 10 million years, built once with `d3.contours` and clipped to the data edge) instead of a pixel picture that dropped to 1/6 resolution while turning. Sharp at every zoom and while spinning. | Screenshots before/after; test "the seafloor age layer keeps drawing while the globe spins" |
+| **Happening now panel**: 6 newest M4.5+ earthquakes with "how long ago" times that update, counts for 24 h and 7 days, strongest this week; "New" marks and a screen-reader announcement for quakes that arrive while the page is open; US volcanoes on raised alert (USGS HANS, every 15 min); most recently started eruptions (Smithsonian list); tsunami section that links to the official warning centres and never claims there are no warnings. Every row opens on the globe. | 4 tests with fixed feeds, including the alert service being down and the "New" mark (mutation-checked: each test fails when its feature is removed) |
+| **Responsive layout**: phones and tablets keep one column (globe, place card, Happening now, cut tool, legend); 1100 px+ puts cards beside the globe; 1600 px+ uses both sides. One stylesheet, no new libraries. Reading order matches the visual order. | Tests at 1920, 1366 and 390 px wide (positions, no sideways scrolling); screenshots |
+| Security policy allows `volcanoes.usgs.gov` (USGS volcano alerts), nothing else new. Privacy text and methods page updated. | CSP tests pass with the panel open |
+
+### Measured (headless Chromium, median of 3 runs, `docs/bench/after-cycle3.json`)
+
+| | End of cycle 2 | End of cycle 3 |
+|---|---|---|
+| Ready to use | 642 ms (627–738) | 759 ms (659–767): ranges overlap; may be noise |
+| Outside requests at start | 0 | 2 (USGS earthquakes and US volcano alerts, for the panel; on phones only once the panel is scrolled near) |
+| CPU per 5 s, volcano layer idle | 405 ms | 292 ms (292–427) |
+| Frames drawn in 5 s while spinning with seafloor age, software rendering | 76, but at 1/6 resolution | 39 at full sharpness (52 with no age layer) |
+
+### Not done, and why
+
+- **Live tsunami warnings:** the official feeds (tsunami.gov) don't allow a browser to read them, and a 3-hourly saved copy would be dangerously stale. Linked instead. A small server-side relay would make it possible; it would be the site's first running cost.
+- **Volcano alerts outside the US:** no open, browser-readable worldwide alert feed found. The Smithsonian list covers eruptions worldwide but is weekly.
+- **Ads:** not added. The Smithsonian volcano data is licensed for non-commercial use only, and the site promises no ads or tracking. Options are in the cycle 3 report to the owner.
 
 ## Cycle 2 (2026-12-07): trust, sharing, open data, accessibility and speed
 

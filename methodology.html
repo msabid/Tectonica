@@ -42,7 +42,7 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <tr><td>Height or depth</td><td>Nearest cell of a 0.3° grid (about 33 km), so small peaks and trenches are smoothed.</td><td>SRTM15+ (Tozer et al., 2019)</td></tr>
 <tr><td>Nearest volcano</td><td>Great-circle distance to every volcano active in the last ~12,000 years.</td><td>Smithsonian GVP</td></tr>
 <tr><td>Big earthquakes nearby</td><td>Count and largest magnitude of M5+ earthquakes within 250 km since 2016, including any newer M5+ events in the live feed.</td><td>USGS ComCat</td></tr>
-<tr><td>Seafloor age</td><td>Bilinear interpolation of the present-day age grid; shown only where the sea is deeper than 200 m.</td><td>Müller et al. (2019)</td></tr>
+<tr><td>Seafloor age</td><td>Bilinear interpolation of the present-day age grid; shown only where the sea is deeper than 200 m. On the globe, the grid is turned into bands every 10 million years (averaged to 0.6°, or 1.2° while the globe turns), so it stays sharp at any zoom.</td><td>Müller et al. (2019)</td></tr>
 </table>
 <p class="mute">Code: <code>inspect()</code> in <code>js/app.js</code>.</p>
 
@@ -66,6 +66,13 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <h2 id="volcanoes">Volcanoes and eruptions</h2>
 <p>Volcano positions and last-eruption years come from the Smithsonian <a href="https://volcano.si.edu/">Volcanoes of the World</a> database. "Erupting" means the volcano is on the Smithsonian list of continuing eruptions, saved with the site because their server can't be read from a browser. The list's date is always shown. If it is more than 21 days old, the globe stops calling anything "erupting" and says the list is out of date.</p>
 
+<h2 id="now">Happening now panel</h2>
+<ul>
+<li><b>Earthquakes:</b> the six newest events from the same USGS M4.5+ feed as the map layer, with counts for the past 24 hours and 7 days and the strongest this week. It loads when the panel comes into view and is re-checked every 5 minutes. Events that arrive while the page is open are marked "New".</li>
+<li><b>US volcano alerts:</b> volcanoes on raised alert level from the USGS volcano observatories (<a href="https://volcanoes.usgs.gov/hans-public/">HANS</a>), re-checked every 15 minutes. This covers US volcanoes only; other countries' observatories publish their own levels.</li>
+<li><b>Erupting worldwide:</b> the Smithsonian list of continuing eruptions described above, sorted by start date, with the list's date shown.</li>
+<li><b>Tsunamis:</b> no tsunami warning feed can be read from a browser (the warning centres' feeds don't allow it), so the panel never says whether warnings are in force. It links to the official centres instead. If USGS marks a recent earthquake as large and in an ocean area where a tsunami is possible, the panel says so and states that this flag is not a warning.</li></ul>
+
 <h2 id="cut">Cross-sections</h2>
 <ul>
 <li>The line from A to B is a great circle, sampled at 240 points. The top panel is ground height along the line, with height exaggerated so it is visible (the factor is shown).</li>
@@ -83,7 +90,8 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 
 <h2 id="fresh">How current the data is</h2>
 <table><tr><th>Data</th><th>Updated</th></tr>
-<tr><td>Earthquakes layer</td><td>Live from USGS, re-checked every 5 minutes</td></tr>
+<tr><td>Earthquakes layer and Happening now</td><td>Live from USGS, re-checked every 5 minutes</td></tr>
+<tr><td>US volcano alert levels</td><td>Live from USGS HANS, re-checked every 15 minutes</td></tr>
 <tr><td>Earthquake record, eruption list, volcano list</td><td>Fetched every 3 hours by a scheduled job, checked by <code>tools/validate.py</code>, and published when the owner approves the pull request</td></tr>
 <tr><td>Plates, borders, cities, elevation, seafloor age, time machine</td><td>Reference data, rebuilt from source with <code>tools/build_reference.py</code>; how closely each file is reproduced is recorded in <code>docs/data-pipeline.md</code></td></tr></table>
 <p>Each file's size, hash and last update are listed in <a href="data/catalog.json">data/catalog.json</a>.</p>

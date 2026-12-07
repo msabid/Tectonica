@@ -8,6 +8,8 @@ const feed = (quakes, generated = Date.now()) => ({
   features: quakes.map(([lon, lat, depth, mag, time, place]) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, depth] }, properties: { mag, time, place } })),
 });
+// US volcano alerts (USGS HANS) are stubbed too: an empty list unless a test says otherwise.
+test.beforeEach(async ({ page }) => { await page.route(/volcanoes\.usgs\.gov\/hans-public\/api/, r => r.fulfill({ json: [] })); });
 async function ready(page) {
   await expect(page.locator('#status')).toBeHidden({ timeout: 30000 });
 }
@@ -20,7 +22,7 @@ async function search(page, text) {
 test('boots without errors and without any CDN', async ({ page }) => {
   const errors = [], external = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== 'localhost' && u.hostname !== 'earthquake.usgs.gov') external.push(u.hostname); });
+  page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== 'localhost' && u.hostname !== 'earthquake.usgs.gov' && u.hostname !== 'volcanoes.usgs.gov') external.push(u.hostname); });
   await page.goto('/');
   await ready(page);
   expect(errors).toEqual([]);
