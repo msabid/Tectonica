@@ -73,6 +73,16 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <li><b>Erupting worldwide:</b> the Smithsonian list of continuing eruptions described above, sorted by start date, with the list's date shown.</li>
 <li><b>Tsunamis:</b> no tsunami warning feed can be read from a browser (the warning centres' feeds don't allow it), so the panel never says whether warnings are in force. It links to the official centres instead. If USGS marks a recent earthquake as large and in an ocean area where a tsunami is possible, the panel says so and states that this flag is not a warning.</li></ul>
 
+<h2 id="pages">Plate, earthquake and learning pages</h2>
+<ul>
+<li>The <a href="plates/">plate pages</a>, <a href="earthquakes-today/">Earthquakes today</a>, <a href="volcanoes-erupting-now/">Volcanoes erupting now</a> and <a href="learn/">Learn</a> pages are generated from the same data files by <code>tools/build_pages.js</code>, every time the data job runs. No number on them is typed in by hand.</li>
+<li><b>Plate size</b> is the area of the PB2002 outline on a sphere of radius 6,371 km. <b>Speed</b> is the plate's rotation (Müller et al. 2019) evaluated on a 1.5° grid over the plate: the typical value is the median, the range runs from the 5th to the 95th percentile. A heading is given only when most of the plate moves the same way; for plates without a fitted rotation, the nearest points of the model's motion grid are used and the page says the result is rough.</li>
+<li><b>Edges</b> are PB2002 boundary segments, with lengths measured along the surface; "fastest relative speed" is the largest speed PB2002 lists for any segment of that shared edge. <b>Earthquakes, volcanoes and cities</b> are counted when they fall inside the plate's outline, so events right on an edge count for whichever side they fall on.</li>
+<li>Earthquakes today and Volcanoes now show a saved copy written by the data job, then replace it with the live USGS lists while the page is open.</li></ul>
+
+<h2 id="weather">Weather for a tapped place</h2>
+<p>When you tap a place, the card shows the current temperature, conditions and wind, and the next three days, from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0, free for non-commercial use). Open-Meteo combines national weather models; values are for a grid cell a few kilometres across, not an exact point. The answer is kept for 10 minutes. If it can't be reached, the weather line is simply left out.</p>
+
 <h2 id="cut">Cross-sections</h2>
 <ul>
 <li>The line from A to B is a great circle, sampled at 240 points. The top panel is ground height along the line, with height exaggerated so it is visible (the factor is shown).</li>
@@ -92,6 +102,8 @@ code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:14px}
 <table><tr><th>Data</th><th>Updated</th></tr>
 <tr><td>Earthquakes layer and Happening now</td><td>Live from USGS, re-checked every 5 minutes</td></tr>
 <tr><td>US volcano alert levels</td><td>Live from USGS HANS, re-checked every 15 minutes</td></tr>
+<tr><td>Weather on a tapped place</td><td>Live from Open-Meteo when you tap; kept 10 minutes</td></tr>
+<tr><td>Plate, earthquake and volcano pages</td><td>Rebuilt with the data every 3 hours; the earthquake and volcano pages also update live while open</td></tr>
 <tr><td>Earthquake record, eruption list, volcano list</td><td>Fetched every 3 hours by a scheduled job, checked by <code>tools/validate.py</code>, and published when the owner approves the pull request</td></tr>
 <tr><td>Plates, borders, cities, elevation, seafloor age, time machine</td><td>Reference data, rebuilt from source with <code>tools/build_reference.py</code>; how closely each file is reproduced is recorded in <code>docs/data-pipeline.md</code></td></tr></table>
 <p>Each file's size, hash and last update are listed in <a href="data/catalog.json">data/catalog.json</a>.</p>

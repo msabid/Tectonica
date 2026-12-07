@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (2026-12-07)
+
+### New
+- **Pages for every tectonic plate** (52), generated from the data: size, speed, edges and neighbours, earthquakes, volcanoes and the largest cities on it, each opening the globe on that plate
+- **Earthquakes today** and **Volcanoes erupting now** pages: a saved copy rebuilt with every data refresh, replaced by live USGS data while open
+- **Learn** pages: what tectonic plates are, how fast they move, Pangaea (follow a city back in time), the Ring of Fire, subduction zones, seafloor age
+- **Weather** on a tapped place: current conditions and the next 3 days (Open-Meteo)
+- **Comes back where you left off**: view, position, zoom, layers and the selected place are restored on reload, kept only in your browser (no cookies); "Start fresh" in Layers clears it
+- Search engines: sitemap with every page, structured data (breadcrumbs, articles, plate list), titles and descriptions per page
+
+### Changed
+- The data job also rebuilds the pages and sitemap; the validator fails if a page is out of date with the data
+- Planning documents moved to a private repository
+
 ## 1.0.0 (2026-12-07)
 
 First published version of Tectonica, live at https://msabid.github.io/Tectonica/

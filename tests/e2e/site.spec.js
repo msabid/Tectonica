@@ -9,7 +9,10 @@ const feed = (quakes, generated = Date.now()) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, depth] }, properties: { mag, time, place } })),
 });
 // US volcano alerts (USGS HANS) are stubbed too: an empty list unless a test says otherwise.
-test.beforeEach(async ({ page }) => { await page.route(/volcanoes\.usgs\.gov\/hans-public\/api/, r => r.fulfill({ json: [] })); });
+test.beforeEach(async ({ page }) => {
+  await page.route(/volcanoes\.usgs\.gov\/hans-public\/api/, r => r.fulfill({ json: [] }));
+  await page.route(/api\.open-meteo\.com/, r => r.fulfill({ status: 503, body: '' }));
+});
 async function ready(page) {
   await expect(page.locator('#status')).toBeHidden({ timeout: 30000 });
 }

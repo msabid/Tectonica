@@ -167,7 +167,7 @@ function draw(fast){
     ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fillStyle='#ff7a3d';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#1a0d05';ctx.font='700 12px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',x,y+.5);}
   ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(140,190,255,.35)';ctx.lineWidth=1;ctx.stroke();
   if(S._key&&v==='plates')arrowKey();
-  fxKick();describeView();
+  fxKick();describeView();saveState();
 }
 /* Pulsing rings (current eruptions, the first point of a cut) are drawn on a light overlay canvas,
    so animating them never redraws the globe itself. About 30 frames a second, and only while the globe is on screen. */
@@ -253,7 +253,8 @@ async function oceanName(p){const m=await need('marine','data/marine.json',j=>{j
   if(!m)return null;const f=m.find(f=>d3.geoContains(f,p));return f&&f.properties.name;}
 async function inspect(p,city,title){
   const pl=plateAt(p);S.sel={kind:'place',p,plate:pl,name:city?city[0]:title||null,city:city||null,title:title||null};$('iClose').hidden=false;$('iActs').hidden=false;draw();pastCity();
-  $('iOff').innerHTML=officialLinks(p,null,'This page shows long-term patterns, not current danger.');$('iTitle').textContent=city?`${city[0]}, ${city[7]?city[7]+', ':''}${city[1]}`:title||'Loading place…';$('iSub').textContent=coordStr(p);slots(6);
+  $('iOff').innerHTML=officialLinks(p,null,'This page shows long-term patterns, not current danger.');$('iTitle').textContent=city?`${city[0]}, ${city[7]?city[7]+', ':''}${city[1]}`:title||'Loading place…';$('iSub').textContent=coordStr(p);slots(7);
+  weatherAt(p).then(w=>{if(S.sel&&S.sel.p===p)fill(6,w[0],w[1]);}).catch(()=>hide(6));
   const ve=velAt(p,pl),sp=ve?Math.hypot(ve[0],ve[1]):null,dir=ve?compass(Math.atan2(ve[0],ve[1])*DEG):'';
   if(pl)fill(0,pl.name+' plate',`${mi()?(pl.a*0.386102/1e6).toFixed(1)+' million sq mi':(pl.a/1e6).toFixed(1)+' million km²'} · ${(pl.a/510e6*100).toFixed(1)}% of Earth`);else hide(0);
   const nb=nearestBound(p);
@@ -269,6 +270,18 @@ async function inspect(p,city,title){
     if(b)fill(4,fDist(bd*R_KM)+' to the nearest volcano',`${b[0]} (${b[1]}), ${String(b[2]).toLowerCase()}${b[3]&&b[3]!=='Unknown'?', last erupted '+(b[3]<0?Math.abs(b[3])+' BCE':b[3]):''}`);}).catch(()=>hide(4));
   if(el!=null&&el<-200){needAgeGrid().then(G=>{const a=ageSample(G,p[0],p[1]);if(a>=0)fill(5,`Seafloor about ${Math.max(1,Math.round(a))} million years old`,a<10?'very young: close to a spreading ridge':a>150?'some of the oldest seafloor on Earth':'formed at a ridge and slowly carried here');else hide(5);}).catch(()=>hide(5));}else hide(5);
 }
+/* Weather for the tapped place: current conditions and the next 3 days from Open-Meteo (free for non-commercial use,
+   CC BY 4.0, readable from the browser, no key). Asked only when a place is tapped; the answer is kept for 10 minutes. */
+const WX='https://api.open-meteo.com/v1/forecast',wxCache=new Map();
+const WMO=c=>c===0?'clear sky':c<=1?'mainly clear':c===2?'partly cloudy':c===3?'overcast':c<=48?'fog':c<=55?'drizzle':c<=57?'freezing drizzle':c<=65?'rain':c<=67?'freezing rain':c<=77?'snow':c<=82?'rain showers':c<=86?'snow showers':c===95?'thunderstorm':'thunderstorm with hail';
+function weatherAt(p){const f=mi(),key=p[1].toFixed(1)+','+p[0].toFixed(1)+f,hit=wxCache.get(key);if(hit&&Date.now()-hit.t<6e5)return hit.v;
+  const u=`${WX}?latitude=${p[1].toFixed(3)}&longitude=${p[0].toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4${f?'&temperature_unit=fahrenheit&wind_speed_unit=mph':''}`;
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+  const v=fetch(u,{signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{const c=j.current,d=j.daily,T=x=>Math.round(x)+(f?' °F':' °C');
+    if(!c||typeof c.temperature_2m!=='number'||!d||!Array.isArray(d.time))throw 0;
+    const days=d.time.slice(1,4).map((t,i)=>`${new Date(t+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} ${Math.round(d.temperature_2m_min[i+1])}–${T(d.temperature_2m_max[i+1])} ${WMO(d.weather_code[i+1])}`);
+    return[`${T(c.temperature_2m)} now, ${WMO(c.weather_code)}`,`Wind ${Math.round(c.wind_speed_10m)} ${f?'mph':'km/h'}. Next days: ${days.join(' · ')}. Weather: Open-Meteo.com`];}).finally(()=>clearTimeout(to));
+  wxCache.set(key,{t:Date.now(),v});v.catch(()=>wxCache.delete(key));return v;}
 function countryAt(p){if(D.c50){const f=D.c50.features.find(f=>d3.geoContains(f,p));if(f&&f.properties.name)return SHORT[f.properties.name]||f.properties.name;}const nc=nearestCity(p,400);return nc?nc.c[1]:null;}
 function officialLinks(p,extra,lead){const c=countryAt(p),L=(extra||[]).concat(TecLib.agenciesFor(c));
   return`<p class="note official"><b>Not a warning service.</b> ${lead||'Locations and magnitudes can be revised.'} For official information${c&&TecLib.national(c)?' in '+esc(c):''}: ${L.map(a=>`<a href="${esc(a.url)}" rel="noopener" target="_blank">${esc(a.name)}</a>`).join(' · ')}.</p>`;}
@@ -530,24 +543,43 @@ res.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();showR
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))showRes(false);});
 function pick(h){showRes(false);$('q').value=h.n;$('q').blur();if(S.view==='past')setView('earth',true);flyTo(h.p,h.z);inspect(h.p,h.t==='city'?h.c:null,h.t==='city'?null:h.n+(h.t==='state'?', '+h.sub.replace('Province or state, ',''):''));$('info').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}
 
+function restore(st){const k=Number.isFinite(st.k)?Math.max(0.8,Math.min(MAXK,st.k)):1,sel=st.sel,done=()=>{booted=true;};
+  flyTo(st.c,k,!!st.spin&&!sel);
+  try{if(sel&&sel.kind==='quake'&&Array.isArray(sel.q)&&okLL(sel.q)&&Number.isFinite(sel.q[3]))showQuake(sel.q);
+    else if(sel&&sel.kind==='volcano'&&typeof sel.n==='string')need('volcanoes','data/volcanoes.json',null,'volcanoes').then(vs=>{const o=vs.find(o=>o[0]===sel.n);if(o)showVolcano(o);}).catch(()=>{});
+    else if(sel&&sel.kind==='place'&&okLL(sel.p))need('cities','data/cities.json',null,'cities').then(cs=>{const nc=sel.city?nearestCity(sel.p,3):null;inspect(sel.p,nc&&nc.c[0]===sel.city?nc.c:null,sel.title||undefined);if(S.view==='past')setTime(S.t);}).catch(()=>{});
+  }catch(e){}
+  setTimeout(done,1300);}
 /* ---------- boot ---------- */
 new ResizeObserver(()=>size()).observe(stage);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
 if(S.a11y){document.body.classList.add('a11y');$('a11yBtn').setAttribute('aria-pressed','true');setSpin(false);}
 $('uKm').setAttribute('aria-pressed',S.units==='km');$('uMi').setAttribute('aria-pressed',S.units==='mi');
+/* Coming back to where you were: view, position, zoom, layers, time and the selected place are kept in this browser's own
+   storage (never sent anywhere) and restored on reload. A shared link or a #view in the address wins. "Start fresh" clears it. */
+let booted=false,svT=0;
+function saveState(){if(!booted||svT)return;svT=setTimeout(()=>{svT=0;if(!booted)return;const s=S.sel;
+  store.set('state',{v:S.view,c:center().map(x=>+x.toFixed(3)),k:+S.k.toFixed(2),t:Math.round(S.t),spin:S.spin,l:Object.keys(S.layers).filter(k=>S.layers[k]),
+    sel:!s?null:s.kind==='quake'?{kind:'quake',q:s.q}:s.kind==='volcano'?{kind:'volcano',n:s.o[0]}:{kind:'place',p:s.p.map(x=>+x.toFixed(4)),city:s.city?s.city[0]:null,title:s.title||null}});},800);}
+const okLL=p=>Array.isArray(p)&&p.length>=2&&p.slice(0,2).every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90;
+const SAVED=(()=>{const h=location.hash.slice(1);if(location.search||(h&&!['earth','plates','past'].includes(h)))return null;const st=store.get('state',null);return st&&typeof st==='object'&&okLL(st.c)?st:null;})();
+$('freshBtn').onclick=()=>{booted=false;store.set('state',null);location.replace(location.pathname);};
 const LINK=TecLib.parseLink(location.search),h0=location.hash.slice(1);
 /* the link has been read: take its parameters out of the address bar, so later reloads and copies reflect what is on screen
    (the copy buttons build fresh links from the current state) */
 if(location.search)history.replaceState(null,'',location.pathname+(LINK.view?'#'+LINK.view:location.hash));
 if(LINK.layers){for(const k of TecLib.LAYERS)S.layers[k]=LINK.layers.includes(k);}
 if(LINK.t!=null)S.t=LINK.t;
-setView(LINK.view||(CHIPS[h0]?h0:'earth'));
+if(SAVED){if(Array.isArray(SAVED.l))for(const k in S.layers)S.layers[k]=SAVED.l.includes(k);if(Number.isFinite(SAVED.t))S.t=Math.max(0,Math.min(240,SAVED.t));setSpin(false);}
+setView(LINK.view||(CHIPS[h0]?h0:SAVED&&CHIPS[SAVED.v]?SAVED.v:'earth'));
+if(SAVED){if(S.layers.quakes)needQuakes();if(S.layers.volcanoes)needVolc();if(S.layers.age)needAgeGrid();legend();dnote();}
 if(LINK.layers){if(S.layers.quakes)needQuakes();if(S.layers.volcanoes)needVolc();if(S.layers.age)needAgeGrid();legend();dnote();}
 /* shareable links: ?v= &lat= &lon= &z= &t= &a=lon,lat &b=lon,lat &l=layers. Anything malformed is ignored (see js/lib.js). */
 loadCore().then(()=>{const z=LINK.z!=null?LINK.z:4;
+  if(SAVED)restore(SAVED);else booted=true;
   if(LINK.cut){if(S.view==='past')setView('earth');setSlice(LINK.cut[0],LINK.cut[1],'link');if(!LINK.place)flyTo(d3.geoInterpolate(LINK.cut[0],LINK.cut[1])(.5),LINK.z!=null?LINK.z:2.2);}
   if(LINK.place){flyTo(LINK.place,z);need('cities','data/cities.json').then(()=>{const nc=nearestCity(LINK.place,2);inspect(LINK.place,nc&&nc.km<1?nc.c:null);if(S.view==='past')setTime(S.t);});}
   if(LINK.bad.includes('place'))banner("That link's map position isn't valid, so the globe opened normally.",'OK',null,6000);
-  else if(LINK.bad.length)banner("Part of that link wasn't valid, so it was ignored.",'OK',null,6000);}).catch(()=>{$('status').textContent='Could not load the map. Check your connection and reload.';});
+  else if(LINK.bad.length)banner("Part of that link wasn't valid, so it was ignored.",'OK',null,6000);}).catch(()=>{booted=true;$('status').textContent='Could not load the map. Check your connection and reload.';});
 need('cities','data/cities.json',null,'cities').then(()=>{searchIdx();}).catch(()=>{});
 }else{const s=document.getElementById('status');s.style.display='';s.textContent="Tectonica couldn't start because its drawing library didn't load. Reload the page, or try another browser or network.";}

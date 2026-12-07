@@ -33,6 +33,7 @@ npm test                          # browser tests, unit tests, data validator te
 npm run bench                     # load time, outside requests and CPU, in headless Chromium
 python3 tools/validate.py         # check every data file
 python3 tools/stamp.py            # after editing js/ or vendor/: refresh the ?v= fingerprints so browsers load the new files
+node tools/build_pages.js         # rebuild the plate, earthquake, volcano and learn pages and sitemap.xml from data/
 python3 tools/fetch_live.py       # refresh earthquakes and eruptions
 python3 tools/catalog.py          # update data/catalog.json after changing data
 ```

@@ -6,6 +6,8 @@ const fs = require('fs');
 
 const LIVE = /earthquake\.usgs\.gov\/earthquakes\/feed/;
 const HANS = /volcanoes\.usgs\.gov\/hans-public\/api/;
+const METEO = /api\.open-meteo\.com\/v1\/forecast/;
+const WX = { current: { temperature_2m: 14.2, weather_code: 61, wind_speed_10m: 12 }, daily: { time: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'], weather_code: [1, 2, 3, 71], temperature_2m_max: [5, 6, 7, 8], temperature_2m_min: [0, 1, 2, 3] } };
 const QUAKE = [142.37, 38.3, 24, 6.1, Date.now() - 3600e3, 'test quake off Honshu, Japan', 'https://earthquake.usgs.gov/earthquakes/eventpage/test0001'];
 const feed = qs => ({ type: 'FeatureCollection', metadata: { generated: Date.now() },
   features: qs.map(([lon, lat, depth, mag, time, place, url, tsunami]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat, depth] }, properties: { mag, time, place, url, tsunami: tsunami || 0 } })) });
@@ -14,6 +16,7 @@ test.beforeEach(async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.route(LIVE, r => r.fulfill({ json: feed([QUAKE]) }));
   await page.route(HANS, r => r.fulfill({ json: [] }));
+  await page.route(METEO, r => r.fulfill({ json: WX }));
   await page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
 });
 async function ready(page) { await expect(page.locator('#status')).toBeHidden({ timeout: 30000 }); }
@@ -324,4 +327,49 @@ test('the seafloor age layer keeps drawing while the globe spins (it used to swi
   expect(share).toBeGreaterThan(0.5);
   await expect(page.locator('#legend')).toContainText('steps of 10 million');
   expect(errors).toEqual([]);
+});
+
+/* ---------- v1.1: weather, coming back where you left off ---------- */
+test('a tapped place shows its weather and forecast, with the source named', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  await search(page, 'Lima');
+  await expect(page.locator('#f6')).toContainText('14 °C now, rain');
+  await expect(page.locator('#f6')).toContainText('Open-Meteo');
+  await page.click('#layBtn'); await page.click('#uMi');
+  await expect.poll(async () => (await page.locator('#f6').innerText())).toContain('°F');
+  await noCSP(page);
+});
+
+test('weather that cannot load is left out quietly', async ({ page }) => {
+  await page.unroute(METEO); await page.route(METEO, r => r.abort());
+  await page.goto('/'); await ready(page);
+  await search(page, 'Lima');
+  await expect(page.locator('#f1')).toBeVisible();
+  await expect(page.locator('#f6')).toHaveCount(0, { timeout: 15000 });
+  await expect(page.locator('#banner')).not.toBeVisible();
+});
+
+test('a reload comes back to the same place, view and layers, and Start fresh forgets it', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  await search(page, 'Lima');
+  await expect(page.locator('#iTitle')).toContainText('Lima');
+  await page.click('#layBtn'); await page.click('[data-l=quakes]');
+  await page.click('#modeBtn'); await page.click('[data-v=plates]');
+  await page.waitForTimeout(1200);
+  await page.reload(); await ready(page);
+  await expect(page.locator('#iTitle')).toContainText('Lima', { timeout: 15000 });
+  await expect(page.locator('#modeLbl')).toHaveText('Plates');
+  await expect(page.locator('[data-l=quakes]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.cookie)).toBe('');
+  await page.click('#layBtn'); await page.click('#freshBtn');
+  await ready(page);
+  await expect(page.locator('#iTitle')).toHaveText('Tap anywhere on the globe');
+  await expect(page.locator('#modeLbl')).toHaveText('Earth');
+});
+
+test('a shared link wins over the saved place', async ({ page }) => {
+  await page.goto('/'); await ready(page);
+  await search(page, 'Lima'); await page.waitForTimeout(1200);
+  await page.goto('/?lat=35.68&lon=139.69&z=4'); await ready(page);
+  await expect(page.locator('#iSub')).toContainText('35.68°N, 139.69°E');
 });

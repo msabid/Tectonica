@@ -14,9 +14,9 @@ class ValidateTest(unittest.TestCase):
     def setUp(self):
         # Work on a copy so the real files are never touched.
         self.tmp = tempfile.mkdtemp()
-        for d in ('data', 'vendor', 'tools', 'js'):
+        for d in ('data', 'vendor', 'tools', 'js', 'css', 'plates', 'learn', 'earthquakes-today', 'volcanoes-erupting-now'):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(self.tmp, d))
-        for f in ('index.html', 'methodology.html'):
+        for f in ('index.html', 'methodology.html', 'sitemap.xml'):
             shutil.copy(os.path.join(ROOT, f), self.tmp)
 
     def tearDown(self):
@@ -47,6 +47,15 @@ class ValidateTest(unittest.TestCase):
         r = run(self.tmp, '--against', 'none')
         self.assertEqual(r.returncode, 1)
         self.assertIn('stamp.py', r.stdout)
+
+    def test_pages_out_of_date_with_data_fail(self):
+        # a data change without rebuilding the reading pages would publish stale facts
+        p = os.path.join(self.tmp, 'plates', 'pacific', 'index.html')
+        with open(p, 'a') as f:
+            f.write('<!-- edited -->')
+        r = run(self.tmp, '--against', 'none')
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('build_pages.js', r.stdout)
 
     def test_changed_vendor_file_fails(self):
         with open(os.path.join(self.tmp, 'vendor', 'd3-7.8.5.min.js'), 'a') as f:

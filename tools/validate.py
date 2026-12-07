@@ -135,17 +135,24 @@ def reference():
 
 
 def site():
-    pages = ['index.html', 'methodology.html'] + sorted(glob.glob(os.path.join(ROOT, 'js', '*.js')))
+    skip = {'node_modules', '.git', 'test-results', 'playwright-report'}
+    html = []
+    for d, dirs, files in os.walk(ROOT):
+        dirs[:] = [x for x in dirs if x not in skip]
+        html += [os.path.join(d, f) for f in files if f.endswith('.html')]
+    pages = sorted(html) + sorted(glob.glob(os.path.join(ROOT, 'js', '*.js')))
     for page in pages:
         page = os.path.relpath(os.path.join(ROOT, page), ROOT)
         if not check(os.path.exists(os.path.join(ROOT, page)), f'{page} missing'):
             continue
         text = open(os.path.join(ROOT, page), encoding='utf-8').read()
-        for path in sorted(set(re.findall(r"""['"`(]((?:data|vendor|js)/[\w./-]+\.(?:json|js|webp|png|css|woff2))""", text))):
+        for path in sorted(set(re.findall(r"""['"`(]((?:data|vendor|js|css)/[\w./-]+\.(?:json|js|webp|png|css|woff2))""", text))):
             check(os.path.exists(os.path.join(ROOT, path)), f'{page} refers to missing file {path}')
     css = open(os.path.join(ROOT, 'vendor', 'fonts', 'fonts.css'), encoding='utf-8').read()
     for f in re.findall(r'url\(\./([\w.-]+)\)', css):
         check(os.path.exists(os.path.join(ROOT, 'vendor', 'fonts', f)), f'fonts.css refers to missing file {f}')
+    r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_pages.js'), '--check'], capture_output=True, text=True)
+    check(r.returncode == 0, 'pages: ' + (r.stdout + r.stderr).strip())
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'stamp.py'), '--check'], capture_output=True, text=True)
     check(r.returncode == 0, 'stamp: ' + (r.stdout + r.stderr).strip())
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'catalog.py'), '--check'], capture_output=True, text=True)

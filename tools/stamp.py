@@ -12,8 +12,17 @@ When a file changes, its link changes, so the browser has to fetch the new copy.
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ['index.html', 'methodology.html']
-REF = re.compile(r'''((?:src|href)=")((?:js|vendor)/[\w./-]+\.(?:js|css))(?:\?v=[0-9a-f]*)?(")''')
+SKIP = {'node_modules', '.git', 'test-results', 'playwright-report'}
+
+
+def html_pages():
+    """Every .html file in the site (the globe, the methods page and the generated reading pages)."""
+    found = []
+    for d, dirs, files in os.walk(ROOT):
+        dirs[:] = sorted(x for x in dirs if x not in SKIP)
+        found += [os.path.relpath(os.path.join(d, f), ROOT) for f in files if f.endswith('.html')]
+    return sorted(found)
+REF = re.compile(r'''((?:src|href)=")((?:js|vendor|css)/[\w./-]+\.(?:js|css))(?:\?v=[0-9a-f]*)?(")''')
 
 
 def digest(path):
@@ -26,7 +35,7 @@ def stamped(text):
 
 def main(check):
     stale = []
-    for page in PAGES:
+    for page in html_pages():
         p = os.path.join(ROOT, page)
         text = open(p, encoding='utf-8').read()
         new = stamped(text)
