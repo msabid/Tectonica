@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://msabid.github.io/tectonica/sitemap.xml
