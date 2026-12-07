@@ -672,7 +672,7 @@
    "title": "Earthquake record since 2016",
    "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
    "bytes": 432425,
-   "sha256": "62d5ef9dc8bf0f1ead084fd23a7ab442dea295e24d7be47f340fd29ee03c75b0",
+   "sha256": "1f651112e10b5d140e8dae16fe8266cee7abbac0bc997dd768008a3fb69d4016",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -688,7 +688,7 @@
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
    "bytes": 34593,
-   "sha256": "40f8d05bbcac4984f0e96fc19fa6574b6e0931716c59bd7cd70ed1998342c194",
+   "sha256": "3350ad8d550b7eebc618936a77b2c578b1dcd7d1c3333abb677498bd930763bb",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-07T02:38:11Z"
+   "updated": "2026-12-07T09:13:57Z"
   },
   {
    "path": "data/velocity.json",
