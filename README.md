@@ -12,8 +12,27 @@ Tectonica is a free, non-commercial educational website: a 3D globe you can spin
 - **Time machine**: watch the continents move from Pangaea (240 million years ago) to today, and follow your city.
 - **Accessible mode**, km or miles, works on any phone.
 
+## How current is the data?
+- **Earthquakes** come live from the USGS, re-checked every 5 minutes while the page is open.
+- **Eruptions, volcanoes and the big-earthquake record** are refreshed every 3 hours by a scheduled job that opens a "Data refresh" pull request for review. The site shows each list's date and stops calling eruptions current if its list is more than 21 days old.
+- **Plates, maps and the time machine** come from published scientific models and can be rebuilt from source.
+
+Details: [`docs/data-pipeline.md`](docs/data-pipeline.md).
+
 ## Run locally
-Any static web server works, for example `python3 -m http.server`, then open `http://localhost:8000`.
+Any static web server works, for example `python3 -m http.server`, then open `http://localhost:8000`. The site has no build step.
+
+## Develop and test
+```sh
+npm install                       # test tools only (Playwright, mapshaper)
+npx playwright install chromium   # once
+npm test                          # browser tests + data validator tests
+python3 tools/validate.py         # check every data file
+python3 tools/fetch_live.py       # refresh earthquakes and eruptions
+```
+
+## Cite
+See [`CITATION.cff`](CITATION.cff), or GitHub's "Cite this repository" button. Releases are archived with a DOI once Zenodo is connected (see [`docs/decisions.md`](docs/decisions.md)). Please also cite the data sources you rely on.
 
 ## Licences
 - Code: MIT — see `LICENSE`.

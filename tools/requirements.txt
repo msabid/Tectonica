@@ -1,0 +1,4 @@
+# Only needed for tools/build_reference.py (tools/fetch_live.py and tools/validate.py use the standard library).
+numpy>=1.26
+h5py>=3.10
+shapely>=2.0

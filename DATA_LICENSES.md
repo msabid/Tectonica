@@ -13,7 +13,7 @@ Everything in `data/` comes from the sources below. It is **not** covered by the
 | `countries-*.json`, `admin1*.json`, `marine.json` | Natural Earth, https://www.naturalearthdata.com (countries packaged by world-atlas, ISC) | Public domain | Simplified |
 
 ## Libraries and fonts
-- D3.js and TopoJSON client — ISC License (loaded from cdnjs).
+- D3.js and TopoJSON — ISC License. Copies are served from `vendor/` (see `vendor/README.md`).
 - Archivo and Inter fonts — SIL Open Font License 1.1 (served by Google Fonts).
 
 ## Important
