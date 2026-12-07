@@ -1,0 +1,29 @@
+# Runs on every pull request and every push to main: data validation and browser tests.
+name: CI
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate data and vendored files
+        run: python3 tools/validate.py --against HEAD^1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install test tools
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Unit and browser tests
+        run: npm test

@@ -1,0 +1,13 @@
+{
+  "name": "tectonica",
+  "private": true,
+  "description": "Development tools only. The site itself has no build step: it is the static files in this folder.",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test && python3 -m unittest discover -s tests/python -v",
+    "serve": "python3 -m http.server 8765"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

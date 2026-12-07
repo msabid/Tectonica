@@ -233,7 +233,7 @@ body.a11y .legal{font-size:15px}
 
     <h4>Software and fonts</h4>
     <ul>
-      <li><a href="https://d3js.org">D3.js</a> © Mike Bostock, ISC License; <a href="https://github.com/topojson/topojson-client">TopoJSON client</a> © Mike Bostock, ISC License. Loaded from cdnjs.</li>
+      <li><a href="https://d3js.org">D3.js</a> © Mike Bostock, ISC License; <a href="https://github.com/topojson/topojson-client">TopoJSON client</a> © Mike Bostock, ISC License. Served from this site.</li>
       <li>Fonts <a href="https://fonts.google.com/specimen/Archivo">Archivo</a> and <a href="https://fonts.google.com/specimen/Inter">Inter</a>, SIL Open Font License 1.1, served by Google Fonts.</li>
     </ul>
 
@@ -244,17 +244,22 @@ body.a11y .legal{font-size:15px}
     <p>This site is for learning and curiosity only. Data is provided "as is", without warranty of any kind, and may be incomplete, simplified, delayed or wrong. Plate speeds and past positions are model estimates; earthquake and eruption information may lag behind events. Do not use this site to make safety, emergency, insurance, engineering, legal or financial decisions; for official alerts, follow your local authorities and national geological or emergency services. The authors are not liable for any loss or damage arising from use of this site.</p>
 
     <h4>Privacy</h4>
-    <p>No accounts, no cookies, no ads and no analytics. Searches and taps are processed in your browser and are not sent anywhere by this site. Your unit and accessibility settings are saved only in your own browser. To show live earthquakes, your browser contacts the USGS directly; fonts and code libraries load from Google Fonts and cdnjs. Those services receive your IP address under their own privacy policies.</p>
+    <p>No accounts, no cookies, no ads and no analytics. Searches and taps are processed in your browser and are not sent anywhere by this site. Your unit and accessibility settings are saved only in your own browser. To show live earthquakes, your browser contacts the USGS directly, about every five minutes while the page is open. Fonts load from Google Fonts. Those services receive your IP address under their own privacy policies.</p>
 
     <h4>Corrections and takedown</h4>
     <p>If you are a rights holder and believe something here is used incorrectly, or you spot a data error, please open an issue on the project's code repository and it will be corrected or removed promptly.</p>
   </details>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<noscript><p style="max-width:900px;margin:12px auto;padding:0 12px;color:#ffb27a">Tectonica needs JavaScript to draw the globe. Please turn it on and reload the page.</p></noscript>
 <script>
-{
+/* Boot guard: if a script fails to load or crashes before the globe is ready, say so instead of showing "Loading" forever. */
+window.addEventListener('error',function(e){if(window.__tecReady)return;var t=e.target;if(t&&t!==window&&t.tagName!=='SCRIPT')return;var s=document.getElementById('status');if(s){s.style.display='';s.textContent="Tectonica couldn't start. Reload the page, or try another browser or network.";}},true);
+</script>
+<script src="vendor/d3-7.8.5.min.js"></script>
+<script src="vendor/topojson-3.0.2.min.js"></script>
+<script>
+if(window.d3&&window.topojson){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R_KM=6371,DEG=180/Math.PI,RAD=Math.PI/180;
@@ -316,7 +321,7 @@ async function loadCore(){
   D.platesBySize=D.plates.slice().sort((a,b)=>a.a-b.a);D.plateByCode=Object.fromEntries(D.plates.map(p=>[p.code,p]));
   {const nb={};D.bounds.forEach(b=>{const [x,y]=b.pb.split(/[-\/\\]/);if(!x||!y)return;(nb[x]=nb[x]||new Set()).add(y);(nb[y]=nb[y]||new Set()).add(x);});
    D.plates.slice().sort((a,b)=>b.a-a.a).forEach(p=>{const used=new Set([...(nb[p.code]||[])].map(c=>D.plateByCode[c]&&D.plateByCode[c].ci));let c=0;while(used.has(c))c++;p.ci=c;p.col=PAL[c%PAL.length];});}
-  $('status').style.display='none';draw();
+  $('status').style.display='none';window.__tecReady=true;draw();
   need('cities','data/cities.json',null,'cities');
 }
 
@@ -395,7 +400,7 @@ function draw(fast){
   if(v!=='past'){
     if(S.layers.volcanoes&&D.volcanoes){const s=Math.min(6,(S.a11y?4:3)+S.k*.25);ctx.lineWidth=1;
       for(const o of D.volcanoes){const p=[o[5],o[6]];if(!vis(p))continue;const [x,y]=proj(p);ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s,y+s*.8);ctx.lineTo(x-s,y+s*.8);ctx.closePath();ctx.fillStyle='#ff4060';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();}
-      if(D.erupting){const ph=(performance.now()/1100)%1;for(const e of D.erupting.e){const p=[e[1],e[2]];if(!vis(p))continue;const [x,y]=proj(p);ctx.beginPath();ctx.arc(x,y,s+3+ph*10,0,7);ctx.strokeStyle=`rgba(255,64,96,${1-ph})`;ctx.lineWidth=2;ctx.stroke();}if(!fast&&!S.a11y&&!reduced)requestAnimationFrame(()=>{if(!S.busy&&!S.spin)draw();});}}
+      if(D.erupting&&eruptFresh()){const ph=(performance.now()/1100)%1;for(const e of D.erupting.e){const p=[e[1],e[2]];if(!vis(p))continue;const [x,y]=proj(p);ctx.beginPath();ctx.arc(x,y,s+3+ph*10,0,7);ctx.strokeStyle=`rgba(255,64,96,${1-ph})`;ctx.lineWidth=2;ctx.stroke();}if(!fast&&!S.a11y&&!reduced)requestAnimationFrame(()=>{if(!S.busy&&!S.spin)draw();});}}
     if(S.layers.quakes&&D.quakes){for(const q of D.quakes){const p=[q[0],q[1]];if(!vis(p))continue;const [x,y]=proj(p);ctx.beginPath();ctx.arc(x,y,Math.max(2,(q[3]-3.5)*2.2),0,7);ctx.fillStyle=QC(q[2]);ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=.7;ctx.stroke();}}
   }
   if(S.sel&&v!=='past'&&vis(S.sel.p)){const [x,y]=proj(S.sel.p);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fillStyle='#ff7a3d';ctx.fill();}
@@ -480,7 +485,7 @@ function coordStr(p){return`${Math.abs(p[1]).toFixed(2)}°${p[1]>=0?'N':'S'}, ${
 async function oceanName(p){const m=await need('marine','data/marine.json',j=>{j.features=j.features.filter(f=>f.geometry);j.features.forEach(f=>{const n=f.properties.name||'';if(n===n.toUpperCase())f.properties.name=n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());const g=f.geometry,fix=poly=>d3.geoArea({type:'Polygon',coordinates:poly})>2*Math.PI?poly.map(r=>r.slice().reverse()):poly;if(g.type==='Polygon')g.coordinates=fix(g.coordinates);else if(g.type==='MultiPolygon')g.coordinates=g.coordinates.map(fix);});return j.features.sort((a,b)=>d3.geoArea(a)-d3.geoArea(b));},'sea names').catch(()=>null);
   if(!m)return null;const f=m.find(f=>d3.geoContains(f,p));return f&&f.properties.name;}
 async function inspect(p,city,title){
-  const pl=plateAt(p);S.sel={p,plate:pl,name:city?city[0]:title||null,city:city||null};$('iClose').hidden=false;$('iActs').hidden=false;draw();pastCity();
+  const pl=plateAt(p);S.sel={kind:'place',p,plate:pl,name:city?city[0]:title||null,city:city||null,title:title||null};$('iClose').hidden=false;$('iActs').hidden=false;draw();pastCity();
   $('iTitle').textContent=city?`${city[0]}, ${city[7]?city[7]+', ':''}${city[1]}`:title||'Loading place…';$('iSub').textContent=coordStr(p);slots(6);
   const ve=velAt(p,pl),sp=ve?Math.hypot(ve[0],ve[1]):null,dir=ve?compass(Math.atan2(ve[0],ve[1])*DEG):'';
   if(pl)fill(0,pl.name+' plate',`${mi()?(pl.a*0.386102/1e6).toFixed(1)+' million sq mi':(pl.a/1e6).toFixed(1)+' million km²'} · ${(pl.a/510e6*100).toFixed(1)}% of Earth`);else hide(0);
@@ -491,18 +496,21 @@ async function inspect(p,city,title){
   $('iSub').textContent=coordStr(p)+(el!=null?` · ${el<0?fElev(el)+' below sea level':fElev(el)+' above sea level'}`:'');
   if(!city&&!title){const nc=nearestCity(p);let t;if(el!=null&&el<0){const o=await oceanName(p);t=o?(nc&&nc.km<80?`${o}, near ${nc.c[0]}`:o):'Open ocean';}else t=nc?(nc.km<25?`${nc.c[0]}, ${nc.c[1]}`:`${fDist(nc.km)} from ${nc.c[0]}, ${nc.c[1]}`):'Remote area';
     if(S.sel&&S.sel.p===p){$('iTitle').textContent=t;if(nc&&nc.km<25){S.sel.name=nc.c[0];S.sel.city=nc.c;}}}
-  need('m5','data/quakes_m5.json',null,'the earthquake record').then(j=>{let n=0,big=0;for(const q of j.q){if(Math.abs(q[1]-p[1])>3)continue;if(d3.geoDistance(p,[q[0],q[1]])*R_KM<250){n++;big=Math.max(big,q[3]);}}
+  needM5().then(j=>{let n=0,big=0;for(const q of j.q){if(Math.abs(q[1]-p[1])>3)continue;if(d3.geoDistance(p,[q[0],q[1]])*R_KM<250){n++;big=Math.max(big,q[3]);}}
     fill(3,n?`${n} big earthquake${n>1?'s':''} nearby`:'No big earthquakes nearby',`${n?'magnitude 5+ within '+fDist(250)+', largest M'+big.toFixed(1):'none of magnitude 5+ within '+fDist(250)} from ${j.from.slice(0,4)} to ${new Date(j.to).toLocaleDateString(undefined,{month:'short',year:'numeric'})}`);}).catch(()=>hide(3));
   need('volcanoes','data/volcanoes.json',null,'volcanoes').then(vs=>{let b=null,bd=1e9;for(const o of vs){const d=d3.geoDistance(p,[o[5],o[6]]);if(d<bd){bd=d;b=o;}}
     if(b)fill(4,fDist(bd*R_KM)+' to the nearest volcano',`${b[0]} (${b[1]}), ${String(b[2]).toLowerCase()}${b[3]&&b[3]!=='Unknown'?', last erupted '+(b[3]<0?Math.abs(b[3])+' BCE':b[3]):''}`);}).catch(()=>hide(4));
   if(el!=null&&el<-200){needAgeGrid().then(G=>{const a=ageSample(G,p[0],p[1]);if(a>=0)fill(5,`Seafloor about ${Math.max(1,Math.round(a))} million years old`,a<10?'very young: close to a spreading ridge':a>150?'some of the oldest seafloor on Earth':'formed at a ridge and slowly carried here');else hide(5);}).catch(()=>hide(5));}else hide(5);
 }
-function showQuake(q){S.sel={p:[q[0],q[1]],name:'M'+q[3].toFixed(1)};$('iClose').hidden=false;$('iActs').hidden=false;draw();
+function showQuake(q){S.sel={kind:'quake',q,p:[q[0],q[1]],name:'M'+q[3].toFixed(1)};$('iClose').hidden=false;$('iActs').hidden=false;draw();
   $('iTitle').textContent=`Magnitude ${q[3].toFixed(1)} earthquake`;$('iSub').textContent=`${q[5]||coordStr([q[0],q[1]])} · ${new Date(q[4]).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}`;
   $('iFacts').innerHTML=`<div class="fact"><b>${esc(fDist(q[2]))} deep</b><span>${q[2]<70?'shallow: inside the plate or at its edge':q[2]<300?'intermediate: inside a sinking plate':'deep: far down a sinking plate'}</span></div><div class="fact"><b>${esc(coordStr([q[0],q[1]]))}</b><span>Source: USGS</span></div>`;}
-function showVolcano(o){S.sel={p:[o[5],o[6]],name:o[0]};$('iClose').hidden=false;$('iActs').hidden=false;draw();const er=D.erupting&&D.erupting.e.find(e=>e[0]===o[0]||(Math.abs(e[1]-o[5])<.05&&Math.abs(e[2]-o[6])<.05));
+function showVolcano(o){S.sel={kind:'volcano',o,p:[o[5],o[6]],name:o[0]};$('iClose').hidden=false;$('iActs').hidden=false;draw();const er=D.erupting&&D.erupting.e.find(e=>e[0]===o[0]||(Math.abs(e[1]-o[5])<.05&&Math.abs(e[2]-o[6])<.05));
   $('iTitle').textContent=o[0];$('iSub').textContent=`${o[1]} · ${coordStr([o[5],o[6]])}`;
-  $('iFacts').innerHTML=`<div class="fact"><b>${er?'Erupting now':'Not currently erupting'}</b><span>${er?'continuous eruption since '+esc(er[3]?er[3].slice(0,4):'long ago'):'per the Smithsonian list of '+esc(D.erupting?D.erupting.asof:'')}</span></div><div class="fact"><b>${esc(o[2])}</b><span>${esc(o[4]!=null?fElev(o[4])+' high':'')}${o[3]&&o[3]!=='Unknown'?' · last eruption '+esc(o[3]<0?Math.abs(o[3])+' BCE':o[3]):''}</span></div>`;}
+  const asof=D.erupting?fmtDay(D.erupting.asof):'',fresh=eruptFresh(),since=er&&er[3]?' since '+esc(String(er[3]).slice(0,4)):'';
+  const eb=!D.erupting?'Eruption status not loaded':er?(fresh?'Erupting, as of '+asof:'Was erupting on '+asof):(fresh?'Not on the current eruption list':'Not erupting on '+asof);
+  const es=!D.erupting?'':fresh?`Smithsonian list of continuing eruptions, updated ${esc(asof)}${er?'; eruption going on'+since:''}`:`The saved eruption list is more than ${ERUPT_STALE_DAYS} days old, so this may be out of date. Check volcano.si.edu.`;
+  $('iFacts').innerHTML=`<div class="fact"><b>${esc(eb)}</b><span>${es}</span></div><div class="fact"><b>${esc(o[2])}</b><span>${esc(o[4]!=null?fElev(o[4])+' high':'')}${o[3]&&o[3]!=='Unknown'?' · last eruption '+esc(o[3]<0?Math.abs(o[3])+' BCE':o[3]):''}</span></div>`;}
 $('copyLink').onclick=async()=>{if(!S.sel)return;const u=new URL(location.href.split('#')[0].split('?')[0]);u.searchParams.set('lat',S.sel.p[1].toFixed(3));u.searchParams.set('lon',S.sel.p[0].toFixed(3));u.searchParams.set('z',S.k.toFixed(1));u.searchParams.set('v',S.view);
   try{await navigator.clipboard.writeText(u.toString());banner('Link copied.','OK',null,3000);}catch(e){banner('Copying was blocked here. The link: '+u.toString(),'OK');}};
 
@@ -517,7 +525,7 @@ async function setSlice(a,b,how){S.sliceMode=false;S.sliceA=null;$('sliceBtn').t
   const len=d3.geoDistance(a,b)*R_KM;if(len<50){if(how==='drag'){draw();return;}S.sliceMode=true;S.sliceA=a;pulse();banner('Point B is too close to A. Tap somewhere farther away.','Cancel',cancelSlice);return;}
   if(how==='own')banner('Cut drawn from A to B. Working out what is underneath…','OK');
   S.slice=[a,b];draw();$('sliceCard').hidden=false;$('sTitle').textContent='Cross-section, '+fDist(len)+' long';$('sSub').textContent='Working it out…';
-  let cat;try{[cat]=await Promise.all([need('m5','data/quakes_m5.json',null,'the earthquake record'),needElev()]);}catch(e){$('sSub').textContent="Couldn't load the data for this cut.";return;}
+  let cat;try{[cat]=await Promise.all([needM5(),needElev()]);}catch(e){$('sSub').textContent="Couldn't load the data for this cut.";return;}
   const N=240,ip=d3.geoInterpolate(a,b),samp=d3.range(N+1).map(i=>ip(i/N)),elev=samp.map(p=>gridAt(D.elev,p[0],p[1])||0);
   const A=v3(a),B=v3(b);let n=cr(A,B);const nl=Math.hypot(...n);n=n.map(x=>x/nl);const T=cr(n,A),ang=d3.geoDistance(a,b);
   const qs=[];for(const q of cat.q){const Q=v3(q),xt=Math.asin(Math.max(-1,Math.min(1,dt(Q,n))))*R_KM;if(Math.abs(xt)>150)continue;const at=Math.atan2(dt(Q,T),dt(Q,A));if(at<0||at>ang)continue;qs.push([at/ang*len,q[2],q[3]]);}
@@ -606,20 +614,36 @@ function openMode(o){$('mode').classList.toggle('open',o);$('modeBtn').setAttrib
 function openLayers(o){$('lpanel').classList.toggle('open',o);$('layBtn').setAttribute('aria-expanded',o);}
 $('modeBtn').onclick=()=>{const o=!$('mode').classList.contains('open');openMode(o);if(o)openLayers(false);};
 $('layBtn').onclick=()=>{const o=!$('lpanel').classList.contains('open');openLayers(o);if(o)openMode(false);};
+/* Live earthquakes: USGS M4.5+ feed, re-checked every 5 minutes while the page is visible (USGS updates it every minute or so). */
+const LIVE_QUAKES='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson',QUAKE_REFRESH_MS=5*60e3;
+const fmtWhen=d=>new Date(d).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}),fmtDay=d=>new Date(d).toLocaleDateString(undefined,{dateStyle:'medium'});
+function fetchLiveQuakes(){return fetch(LIVE_QUAKES,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();})
+  .then(j=>{D.quakes=j.features.map(f=>[f.geometry.coordinates[0],f.geometry.coordinates[1],f.geometry.coordinates[2],f.properties.mag,f.properties.time,f.properties.place]);D.qLive=true;D.qFetched=Date.now();
+    D.qNote=`Earthquakes are live from USGS: magnitude 4.5+ in the past 30 days (${D.quakes.length}), updated ${fmtWhen(j.metadata.generated)}; checked again every 5 minutes.`;});}
 function needQuakes(){if(lazy.quakes)return lazy.quakes;
-  lazy.quakes=fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson').then(r=>{if(!r.ok)throw 0;return r.json();})
-   .then(j=>{D.quakes=j.features.map(f=>[f.geometry.coordinates[0],f.geometry.coordinates[1],f.geometry.coordinates[2],f.properties.mag,f.properties.time,f.properties.place]);D.qNote=`Earthquakes are live from USGS: magnitude 4.5+ in the past 30 days (${D.quakes.length}), updated ${new Date(j.metadata.generated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}.`;})
-   .catch(()=>getJSON('data/quakes_month.json').then(j=>{D.quakes=j.q;D.qNote=`Earthquakes: magnitude 4.5+ from the 30 days before ${new Date(j.generated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})} (a saved copy, because the live USGS feed could not be reached).`;}))
+  lazy.quakes=fetchLiveQuakes()
+   .catch(()=>getJSON('data/quakes_month.json').then(j=>{D.quakes=j.q;D.qLive=false;D.qFetched=Date.now();D.qNote=`Earthquakes: magnitude 4.5+ from the 30 days before ${fmtWhen(j.generated)} (a saved copy, because the live USGS feed could not be reached; trying again every 5 minutes).`;}))
    .then(()=>{legend();dnote();draw();}).catch(()=>{delete lazy.quakes;toast("Couldn't load earthquakes.",needQuakes);});return lazy.quakes;}
+function refreshQuakes(){if(document.hidden||!D.quakes)return;fetchLiveQuakes().then(()=>{legend();dnote();draw();}).catch(()=>{});}
+setInterval(refreshQuakes,QUAKE_REFRESH_MS);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.quakes&&Date.now()-(D.qFetched||0)>QUAKE_REFRESH_MS)refreshQuakes();});
+/* Big-earthquake record (M5+ since 2016) = the saved USGS catalogue plus any newer M5+ events from the live feed, so counts run up to the latest event. */
+function needM5(){return Promise.all([need('m5','data/quakes_m5.json',null,'the earthquake record'),needQuakes().catch(()=>null)]).then(([j])=>{
+  const cut=j.to_ms||Date.parse(j.to+'T23:59:59Z'),extra=(D.quakes||[]).filter(q=>q[3]>=5&&q[4]>cut);
+  const last=extra.reduce((m,q)=>Math.max(m,q[4]),cut);return{from:j.from,to:new Date(last).toISOString(),q:extra.length?j.q.concat(extra.map(q=>[q[0],q[1],q[2],q[3]])):j.q,added:extra.length};});}
+/* Eruptions come from the Smithsonian list saved with the site (their server can't be read from a browser). Refreshed by a scheduled job; treated as stale after 21 days. */
+const ERUPT_STALE_DAYS=21,eruptFresh=()=>!!D.erupting&&(Date.now()-Date.parse(D.erupting.asof))/864e5<=ERUPT_STALE_DAYS;
 function needVolc(){need('volcanoes','data/volcanoes.json',null,'volcanoes');need('erupting','data/erupting.json',null,'current eruptions').then(()=>{dnote();legend();}).catch(()=>{});}
 function dnote(){const now=new Date().toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'});
-  const parts=[`Day and night shading is for right now (${now}, your time).`,D.qNote||'Earthquakes load from USGS when you turn the layer on.',D.erupting?`Volcanoes erupting now: the Smithsonian list as of ${new Date(D.erupting.asof).toLocaleDateString(undefined,{dateStyle:'medium'})} (${D.erupting.e.length} volcanoes).`:'','Plates, seafloor ages, cities and borders are reference datasets listed at the bottom of the page.'];
+  const parts=[`Day and night shading is for right now (${now}, your time).`,D.qNote||'Earthquakes load from USGS when you turn the layer on.',D.erupting?(eruptFresh()?`Volcanoes erupting: the Smithsonian list of continuing eruptions, updated ${fmtDay(D.erupting.asof)} (${D.erupting.e.length} volcanoes).`:`The saved eruption list dates from ${fmtDay(D.erupting.asof)}, which is too old to show as current, so erupting volcanoes aren't highlighted.`):'','Plates, seafloor ages, cities and borders are reference datasets listed at the bottom of the page.'];
   $('dnote').textContent=parts.filter(Boolean).join(' ');$('layN').textContent=CHIPS[S.view].filter(([k])=>S.layers[k]).length;}
 function chips(){$('chips').innerHTML=CHIPS[S.view].map(([k,n])=>`<button class="chip" data-l="${k}" aria-pressed="${S.layers[k]}">${n}</button>`).join('');
   $('chips').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l;S.layers[k]=!S.layers[k];b.setAttribute('aria-pressed',S.layers[k]);
     if(k==='quakes'&&S.layers.quakes)needQuakes();if(k==='volcanoes'&&S.layers.volcanoes)needVolc();if(k==='age'&&S.layers.age)needAgeGrid();legend();dnote();draw();});
   dnote();$('layBtn').style.display=CHIPS[S.view].length?'':'none';if(!CHIPS[S.view].length)openLayers(false);}
-function setUnits(u){S.units=u;store.set('units',u);$('uKm').setAttribute('aria-pressed',u==='km');$('uMi').setAttribute('aria-pressed',u==='mi');draw();legend();if(S.sel&&!S.sel.name?.startsWith('M'))inspect(S.sel.p,S.sel.city,S.sel.city?null:$('iTitle').textContent);if(S.slice)setSlice(S.slice[0],S.slice[1],'drag');}
+function setUnits(u){S.units=u;store.set('units',u);$('uKm').setAttribute('aria-pressed',u==='km');$('uMi').setAttribute('aria-pressed',u==='mi');draw();legend();
+  /* redraw the open card in the new units; each selection knows what kind it is */
+  if(S.sel){if(S.sel.kind==='quake')showQuake(S.sel.q);else if(S.sel.kind==='volcano')showVolcano(S.sel.o);else inspect(S.sel.p,S.sel.city,S.sel.title);}if(S.slice)setSlice(S.slice[0],S.slice[1],'drag');}
 $('uKm').onclick=()=>setUnits('km');$('uMi').onclick=()=>setUnits('mi');
 function setA11y(on){S.a11y=on;store.set('a11y',on);document.body.classList.toggle('a11y',on);$('a11yBtn').setAttribute('aria-pressed',on);if(on)setSpin(false);size();legend();
   if(on)banner('Accessible mode: larger text and buttons, thicker patterned lines, no night shading or spinning. Arrow keys turn the globe, + and − zoom, Enter inspects the centre.','OK',null,7000);}
@@ -629,7 +653,7 @@ function legend(){const L=[],ln=(st,n)=>`<span><i style="border-top-color:${st.c
   if(S.view==='plates'&&S.layers.arrows)L.push('<span>Arrows: how each spot moves against the deep mantle (key at bottom-left of the globe)</span>');
   if(S.view==='past'){L.push(ln(PST.SubductionZone,'Subduction'),ln(PST.MidOceanRidge,'Ridge'),ln(PST.Transform,'Transform'));}
   if(S.view!=='past'&&S.layers.quakes){L.push(`<span><i class="dot" style="background:${QC(10)}"></i>Quake 0–70 km deep</span><span><i class="dot" style="background:${QC(100)}"></i>70–300 km</span><span><i class="dot" style="background:${QC(400)}"></i>300+ km · bigger dot = stronger</span>`);}
-  if(S.view!=='past'&&S.layers.volcanoes)L.push('<span><i class="dot" style="background:#ff4060;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Volcano active in the last 12,000 years · pulsing ring = erupting now</span>');
+  if(S.view!=='past'&&S.layers.volcanoes)L.push('<span><i class="dot" style="background:#ff4060;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Volcano active in the last 12,000 years · pulsing ring = on the Smithsonian&rsquo;s current eruption list</span>');
   if(S.view!=='past'&&S.layers.age)L.push(`<span style="flex-basis:100%"><i style="width:140px;height:10px;border:0;background:linear-gradient(90deg,${d3.range(0,181,30).map(a=>d3.interpolateViridis(1-a/180)).join(',')})"></i>Seafloor age: 0 (new, at ridges) to 180+ million years</span>`);
   $('legend').innerHTML=L.join('')||'<span>Tap the globe to explore. Switch View to Plates to see the pieces of Earth\'s shell.</span>';}
 function setView(v,push){S.view=v;$('modeLbl').textContent=NAMES[v];document.querySelectorAll('#opts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
@@ -658,23 +682,18 @@ res.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&e.target.nextElementS
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.style.display='none';});
 function pick(h){res.style.display='none';$('q').value=h.n;$('q').blur();if(S.view==='past')setView('earth',true);flyTo(h.p,h.z);inspect(h.p,h.t==='city'?h.c:null,h.t==='city'?null:h.n+(h.t==='state'?', '+h.sub.replace('Province or state, ',''):''));$('info').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});}
 
-/* ---------- quick start ---------- */
-document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
-  if(q==='plates'){setView('plates',true);stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});}
-  else if(q==='quakes'||q==='volc'){if(S.view==='past')setView('earth',true);const k=q==='quakes'?'quakes':'volcanoes';if(!S.layers[k]){S.layers[k]=true;q==='quakes'?needQuakes():needVolc();}S.layers.bounds=true;chips();legend();flyTo(q==='quakes'?[140,15]:[120,0],1.3);stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});banner(q==='quakes'?'Earthquakes are on. Notice how they line up along the plate edges. Tap a dot for details.':'Volcanoes are on. Pulsing rings are erupting right now. Tap one for details.','OK',null,6000);}
-  else if(q==='past'){setView('past',true);setTime(240);stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});banner('This is Pangaea, 240 million years ago. Press Play to watch the continents drift to today.','Play',()=>{banner('');$('play').click();});}
-  else if(q==='city'){$('q').focus();$('q').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});}
-  else if(q==='slice')document.querySelector('[data-pre=andes]').click();});
-
 /* ---------- boot ---------- */
 new ResizeObserver(()=>size()).observe(stage);
 if(S.a11y){document.body.classList.add('a11y');$('a11yBtn').setAttribute('aria-pressed','true');setSpin(false);}
 $('uKm').setAttribute('aria-pressed',S.units==='km');$('uMi').setAttribute('aria-pressed',S.units==='mi');
 const qp=new URLSearchParams(location.search),h0=location.hash.slice(1);
 setView(CHIPS[qp.get('v')]?qp.get('v'):CHIPS[h0]?h0:'earth');
-loadCore().then(()=>{if(qp.get('lat')){const p=[+qp.get('lon'),+qp.get('lat')];if(isFinite(p[0])&&isFinite(p[1])){flyTo(p,+qp.get('z')||4);need('cities','data/cities.json').then(()=>inspect(p));}}}).catch(()=>{$('status').textContent='Could not load the map. Check your connection and reload.';});
+/* deep link ?lat=&lon=&z= : only real coordinates are accepted; zoom is clamped to the globe's range */
+function linkPlace(){const num=k=>{const v=qp.get(k);return v!=null&&v.trim()!==''?Number(v):NaN;};const lat=num('lat'),lon=num('lon'),z=num('z');
+  if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return null;return{p:[lon,lat],z:isFinite(z)?Math.max(0.8,Math.min(MAXK,z)):4};}
+loadCore().then(()=>{const lk=linkPlace();if(lk){flyTo(lk.p,lk.z);need('cities','data/cities.json').then(()=>inspect(lk.p));}else if(qp.has('lat')||qp.has('lon'))banner("That link's map position isn't valid, so the globe opened normally.",'OK',null,6000);}).catch(()=>{$('status').textContent='Could not load the map. Check your connection and reload.';});
 need('cities','data/cities.json',null,'cities').then(()=>{searchIdx();}).catch(()=>{});
-}
+}else{const s=document.getElementById('status');s.style.display='';s.textContent="Tectonica couldn't start because its drawing library didn't load. Reload the page, or try another browser or network.";}
 </script>
 </body>
 </html>
