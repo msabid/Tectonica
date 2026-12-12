@@ -671,8 +671,8 @@
    "url": "https://msabid.github.io/Tectonica/data/quakes_m5.json",
    "title": "Earthquake record since 2016",
    "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
-   "bytes": 432824,
-   "sha256": "34219c28099e2d28d6f0bd9021f90c8ea5cf72af5514fb4be474ff6933e92490",
+   "bytes": 432889,
+   "sha256": "d868052af61afdab1716b8ea6e7d242b5092b23cbc9415e52e25262c365eab90",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -680,15 +680,15 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-12T01:20:31.651000Z"
+   "updated": "2026-12-12T21:52:03Z"
   },
   {
    "path": "data/quakes_month.json",
    "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
-   "bytes": 33662,
-   "sha256": "23ba1fc2a1c50d8d5cf23ffe2f012ef87a28cd5f9595a3c0f091e8f0af6561be",
+   "bytes": 34133,
+   "sha256": "4b8bb63d8cb9cce2c6de83d705449262039757ab2b82fbcf7751e93e87eb395c",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-12T05:54:11Z"
+   "updated": "2026-12-12T22:17:02Z"
   },
   {
    "path": "data/velocity.json",
