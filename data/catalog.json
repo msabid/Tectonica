@@ -132,8 +132,8 @@
    "url": "https://msabid.github.io/Tectonica/data/erupting.json",
    "title": "Continuing eruptions",
    "description": "Volcanoes on the Smithsonian list of continuing eruptions. {asof: date, e: [[name, lon, lat, start yyyymmdd]]}",
-   "bytes": 1363,
-   "sha256": "7ebd7c5ef8096e0c5454d3fc99d4e1df8c556ed88a96641b8e25c5759129d572",
+   "bytes": 1373,
+   "sha256": "044529dd465c58332923bae8689e5c49e39a6c1c96932c686011d7b0bec69cdf",
    "sources": [
     {
      "source": "Smithsonian Institution, Global Volcanism Program, Volcanoes of the World",
@@ -142,7 +142,7 @@
      "doi": "10.5479/si.GVP.VOTW5-2026.5.4"
     }
    ],
-   "updated": "2026-12-06"
+   "updated": "2026-12-13T13:31:57Z"
   },
   {
    "path": "data/euler.json",
@@ -671,8 +671,8 @@
    "url": "https://msabid.github.io/Tectonica/data/quakes_m5.json",
    "title": "Earthquake record since 2016",
    "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
-   "bytes": 432889,
-   "sha256": "d868052af61afdab1716b8ea6e7d242b5092b23cbc9415e52e25262c365eab90",
+   "bytes": 432934,
+   "sha256": "b96da28a4e33796419f804ae2ec270c5ee15a0ec661008ecda8306657986a185",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -680,15 +680,15 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-12T21:52:03Z"
+   "updated": "2026-12-13T08:55:31.659000Z"
   },
   {
    "path": "data/quakes_month.json",
    "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
-   "bytes": 34133,
-   "sha256": "4b8bb63d8cb9cce2c6de83d705449262039757ab2b82fbcf7751e93e87eb395c",
+   "bytes": 33988,
+   "sha256": "e17562082623ba961ba9883a4e0c7aeb632db1865add09701dabb2b3d9415810",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-12T22:17:02Z"
+   "updated": "2026-12-13T13:31:39Z"
   },
   {
    "path": "data/velocity.json",
