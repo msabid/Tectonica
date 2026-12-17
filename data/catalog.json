@@ -687,8 +687,8 @@
    "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
-   "bytes": 34816,
-   "sha256": "0e2ad567a4f98765111738c8e07d711f5cef8170e8f3674cec32091c5b5e61ad",
+   "bytes": 34947,
+   "sha256": "4941b424ce500f41b3db5f03f73dfeb965a60d2d5e973b9e8d249882f821098a",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-17T17:55:52Z"
+   "updated": "2026-12-17T22:08:29Z"
   },
   {
    "path": "data/velocity.json",
