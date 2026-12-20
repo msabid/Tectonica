@@ -133,7 +133,7 @@
    "title": "Continuing eruptions",
    "description": "Volcanoes on the Smithsonian list of continuing eruptions. {asof: date, e: [[name, lon, lat, start yyyymmdd]]}",
    "bytes": 1373,
-   "sha256": "044529dd465c58332923bae8689e5c49e39a6c1c96932c686011d7b0bec69cdf",
+   "sha256": "5566b4121ed00504196ca83702ede15a9d5354d4d2fe6eb6c062772c9c6efd3d",
    "sources": [
     {
      "source": "Smithsonian Institution, Global Volcanism Program, Volcanoes of the World",
@@ -142,7 +142,7 @@
      "doi": "10.5479/si.GVP.VOTW5-2026.5.4"
     }
    ],
-   "updated": "2026-12-13T13:31:57Z"
+   "updated": "2026-12-20T19:22:01Z"
   },
   {
    "path": "data/euler.json",
@@ -671,8 +671,8 @@
    "url": "https://msabid.github.io/Tectonica/data/quakes_m5.json",
    "title": "Earthquake record since 2016",
    "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
-   "bytes": 433473,
-   "sha256": "a2e2bc08a16bbd5ed20c4c98e9d195c989e1eb9f3ce15bbbb1c0ebb8698d9cd1",
+   "bytes": 433474,
+   "sha256": "f6140c4a9abcfc4f2509e1234dbbf225b416369eb9334917b07f3eb96a613977",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -680,15 +680,15 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-20T08:56:45.246000Z"
+   "updated": "2026-12-20T13:09:25.881000Z"
   },
   {
    "path": "data/quakes_month.json",
    "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
-   "bytes": 34543,
-   "sha256": "9f87132fc9ffc802a36581bb37d180dd38ff68d1a4c3f3f9d9e723db0f4bba20",
+   "bytes": 34539,
+   "sha256": "f883f241779d5db4325fd835ef51b4e7828bf93874e9f022cfb1338340d1c266",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-20T12:25:06Z"
+   "updated": "2026-12-20T19:21:08Z"
   },
   {
    "path": "data/velocity.json",
