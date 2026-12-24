@@ -671,8 +671,8 @@
    "url": "https://msabid.github.io/Tectonica/data/quakes_m5.json",
    "title": "Earthquake record since 2016",
    "description": "Magnitude 5+ since 2016-01-01. {from, to, to_ms, q: [[lon, lat, depth_km, mag]]}",
-   "bytes": 433761,
-   "sha256": "f06f9d64f632428a44575d9940f20bafa7566755d191ce58e062f2342d278832",
+   "bytes": 433806,
+   "sha256": "75aacac4f35da85f0bb731dfe26cd083ab53c7e1780009038deee9280abc6bcf",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -680,15 +680,15 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-23T16:21:55.041000Z"
+   "updated": "2026-12-23T22:20:51.743000Z"
   },
   {
    "path": "data/quakes_month.json",
    "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
-   "bytes": 33811,
-   "sha256": "cc96c2b35a9692915daecff256998b0c5e0fc38aeea757064c122e4e14383c65",
+   "bytes": 33748,
+   "sha256": "5d09a72dfdaff1d7ae6b7155b5a45e13fba8dd93b9499a203b8a2532ebc8fd9f",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-23T19:02:01Z"
+   "updated": "2026-12-24T01:29:19Z"
   },
   {
    "path": "data/velocity.json",
@@ -719,8 +719,8 @@
    "url": "https://msabid.github.io/Tectonica/data/volcanoes.json",
    "title": "Holocene volcanoes",
    "description": "Volcanoes active in the last ~12,000 years. [[name, country, type, last eruption year (negative = BCE), elevation_m, lon, lat]]",
-   "bytes": 79620,
-   "sha256": "db39d7472a6abee4c0444caf3615bd873dd6ca0fdc72a28accc20c6dd5444606",
+   "bytes": 79435,
+   "sha256": "23ec6b2e92f7e8b1007232ac85b00732a1c28fba914c4c58eadec8ed2e72635d",
    "sources": [
     {
      "source": "Smithsonian Institution, Global Volcanism Program, Volcanoes of the World",
