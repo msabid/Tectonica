@@ -133,7 +133,7 @@
    "title": "Continuing eruptions",
    "description": "Volcanoes on the Smithsonian list of continuing eruptions. {asof: date, e: [[name, lon, lat, start yyyymmdd]]}",
    "bytes": 1373,
-   "sha256": "5566b4121ed00504196ca83702ede15a9d5354d4d2fe6eb6c062772c9c6efd3d",
+   "sha256": "1e6330c7443000814bab762e8b689a52ce9562e2ab007ce6f29fd86870f89c5e",
    "sources": [
     {
      "source": "Smithsonian Institution, Global Volcanism Program, Volcanoes of the World",
@@ -142,7 +142,7 @@
      "doi": "10.5479/si.GVP.VOTW5-2026.5.4"
     }
    ],
-   "updated": "2026-12-20T19:22:01Z"
+   "updated": "2026-12-27T19:50:36Z"
   },
   {
    "path": "data/euler.json",
@@ -687,8 +687,8 @@
    "url": "https://msabid.github.io/Tectonica/data/quakes_month.json",
    "title": "Recent earthquakes",
    "description": "Magnitude 4.5+ in the past 30 days. {generated: ms since epoch, q: [[lon, lat, depth_km, mag, time_ms, place]]}",
-   "bytes": 34180,
-   "sha256": "6c846ba6a7214c29097dfc5df8185ce84d329a526788373cb13ce2172ea6dca7",
+   "bytes": 34320,
+   "sha256": "27b5c92eb718c0745e9226ccc88d1584d1cd86a21939677c09bf2fb19a2e673b",
    "sources": [
     {
      "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat) and real-time feeds",
@@ -696,7 +696,7 @@
      "licence": "Public domain (U.S. Government work)"
     }
    ],
-   "updated": "2026-12-27T13:25:18Z"
+   "updated": "2026-12-27T19:50:02Z"
   },
   {
    "path": "data/velocity.json",
